@@ -1,5 +1,5 @@
 <div align="center">
-  <img alt="SleepGuard logo" src="./images/logo.png" height="200">
+  <img alt="JellyfinSleepGuard banner" src="./images/readme-banner.png" width="100%">
 </div>
 
 # [SleepGuard for Jellyfin](https://github.com/thisispivi/JellyfinSleepGuard)
