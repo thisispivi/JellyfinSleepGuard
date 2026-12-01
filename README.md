@@ -195,6 +195,19 @@ them.
 └── manifest.json         Seed for the release manifest
 ```
 
+## Credits
+
+- SleepGuard is a plugin for [Jellyfin](https://jellyfin.org/) and builds
+  against the Jellyfin server packages (`Jellyfin.Controller`, `Jellyfin.Data`,
+  `Jellyfin.Model`), licensed under
+  [GPL-2.0](https://github.com/jellyfin/jellyfin/blob/master/LICENSE). This
+  project is independent and is not affiliated with or endorsed by the
+  Jellyfin project.
+- The browser overlay is loaded through the
+  [JavaScript Injector](https://github.com/n00bcodr/Jellyfin-JavaScript-Injector)
+  plugin.
+- Tests use [xUnit](https://xunit.net/) (Apache 2.0).
+
 ## License
 
 GPL-2.0-only. See [LICENSE](LICENSE).
