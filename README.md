@@ -1,9 +1,5 @@
 <div align="center">
-  <div style="display: flex; padding-block: 40px; margin-bottom: 20px; justify-content: center; background-color: #1f1f1f">
-    <picture>
-      <img alt="logo" src="./images/logo.png" height="275">
-    </picture>
-  </div>
+  <img alt="SleepGuard logo" src="./images/logo.png" height="200">
 </div>
 
 # [SleepGuard for Jellyfin](https://github.com/thisispivi/JellyfinSleepGuard)
@@ -13,7 +9,7 @@ playback when a session looks like it has turned into an overnight autoplay
 run. An optional "Are you still watching?" overlay for Jellyfin Web is written
 in TypeScript and loaded through a JavaScript Injector plugin.
 
-![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.NET-5C2D91?style=for-the-badge&logo=.net&logoColor=white) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E) ![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white) ![NPM](https://img.shields.io/badge/NPM-%23CB3837.svg?style=for-the-badge&logo=npm&logoColor=white) ![Jellyfin](https://img.shields.io/badge/Jellyfin-00A4DC?style=for-the-badge&logo=Jellyfin&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github_actions-%232671E5.svg?style=for-the-badge&logo=githubactions&logoColor=white) ![AI-generated](https://img.shields.io/badge/ai--generated-FF69B4.svg?style=for-the-badge)
+![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.net-512BD4.svg?style=for-the-badge&logo=dotnet&logoColor=white) ![Jellyfin](https://img.shields.io/badge/jellyfin-00A4DC.svg?style=for-the-badge&logo=jellyfin&logoColor=white) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/node.js-6DA55F.svg?style=for-the-badge&logo=node.js&logoColor=white) ![npm](https://img.shields.io/badge/npm-%23CB3837.svg?style=for-the-badge&logo=npm&logoColor=white) ![xUnit](https://img.shields.io/badge/xunit-5E2750.svg?style=for-the-badge) ![GitHub Actions](https://img.shields.io/badge/github_actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white) ![AI-generated](https://img.shields.io/badge/ai--generated-FF69B4.svg?style=for-the-badge)
 
 To use the plugin, follow the [quick start](#quick-start). The
 [user guide](./docs/GUIDE.md) covers every setting, the browser overlay, and
@@ -132,6 +128,15 @@ https://github.com/thisispivi/JellyfinSleepGuard/releases/latest/download/manife
 
 There is no GitHub Pages site. The committed `manifest.json` only seeds the
 release manifest.
+
+## Security
+
+- The plugin runs inside Jellyfin and only sends pause, stop, and prompt
+  commands to sessions on that server.
+- `GET /SleepGuard/overlay.js` is anonymous, because the JavaScript Injector
+  loader cannot add a token. It returns only the overlay display settings,
+  with `no-cache, no-store`.
+- The overlay has no runtime dependencies and is embedded in the plugin DLL.
 
 ## Troubleshooting
 
