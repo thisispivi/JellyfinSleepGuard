@@ -15,8 +15,9 @@ in TypeScript and loaded through a JavaScript Injector plugin.
 
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.NET-5C2D91?style=for-the-badge&logo=.net&logoColor=white) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white) ![JavaScript](https://img.shields.io/badge/javascript-%23323330.svg?style=for-the-badge&logo=javascript&logoColor=%23F7DF1E) ![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white) ![NPM](https://img.shields.io/badge/NPM-%23CB3837.svg?style=for-the-badge&logo=npm&logoColor=white) ![Jellyfin](https://img.shields.io/badge/Jellyfin-00A4DC?style=for-the-badge&logo=Jellyfin&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/github_actions-%232671E5.svg?style=for-the-badge&logo=githubactions&logoColor=white)
 
-To use the plugin, follow [Install SleepGuard](#install-sleepguard). The
-[architecture notes](./docs/ARCHITECTURE.md) explain how it works inside.
+To use the plugin, follow the [quick start](#quick-start). The
+[user guide](./docs/GUIDE.md) covers every setting, the browser overlay, and
+how to test your setup.
 
 ## Tech Stack
 
@@ -49,30 +50,31 @@ To use the plugin, follow [Install SleepGuard](#install-sleepguard). The
 - A short continuous-time limit in seconds, a dry run that sends no command,
   and logging of every rule check.
 
+## How it works
+
+```mermaid
+flowchart LR
+    Sessions["Jellyfin playback sessions"] --> Monitor["Session monitor"]
+    Monitor --> Rules["Rules: continuous time, autoplay episodes"]
+    Rules --> Prompt["Prompt and grace period"]
+    Prompt --> Action["Pause or stop command"]
+    Server["SleepGuard plugin"] -->|"/SleepGuard/overlay.js"| Injector["JavaScript Injector"]
+    Injector --> Web["Overlay in Jellyfin Web"]
+```
+
+1. The plugin follows every playback session on the server and counts
+   continuous play time and autoplay episodes.
+2. When a rule fires, SleepGuard sends a prompt. If nobody answers within the
+   grace period, it pauses or stops playback.
+3. The optional browser overlay, loaded through a JavaScript Injector plugin,
+   shows the "Are you still watching?" prompt in Jellyfin Web. Without it, the
+   pause or stop still fires.
+
+The [architecture notes](./docs/ARCHITECTURE.md) explain the internals.
+
 ## Getting Started
 
-Users install the plugin from the plugin repository; see
-[Install SleepGuard](#install-sleepguard). To build it from source you need the
-.NET 10 SDK and Node 22. SleepGuard targets Jellyfin 12; servers on 10.11 stay
-on SleepGuard 0.1.0.22.
-
-```powershell
-git clone https://github.com/thisispivi/JellyfinSleepGuard.git
-cd JellyfinSleepGuard
-dotnet build Jellyfin.Plugin.SleepGuard.sln
-dotnet test Jellyfin.Plugin.SleepGuard.sln
-```
-
-`dotnet build` also compiles the TypeScript overlay. To build only the overlay:
-
-```powershell
-cd client
-npm ci
-npm run check
-npm run build
-```
-
-## Install SleepGuard
+### Quick start
 
 1. Open Jellyfin: `Dashboard -> Plugins -> Repositories`.
 2. Add this repository URL:
@@ -81,166 +83,42 @@ npm run build
    https://github.com/thisispivi/JellyfinSleepGuard/releases/latest/download/manifest.json
    ```
 
-3. Install SleepGuard from the plugin catalog.
-4. Restart Jellyfin.
-5. Open `Dashboard -> Plugins -> SleepGuard`.
+3. Install SleepGuard from the plugin catalog and restart Jellyfin.
+4. Open `Dashboard -> Plugins -> SleepGuard`.
 
 The default settings work without changes: playback pauses after 2 hours of
-continuous play or after 3 autoplay episodes.
+continuous play or after 3 autoplay episodes. SleepGuard targets Jellyfin 12;
+servers on 10.11 stay on SleepGuard 0.1.0.22. To add the browser overlay,
+follow [Overlay setup](./docs/GUIDE.md#overlay-setup).
 
-## Basic settings
+### Development
 
-Open `Dashboard -> Plugins -> SleepGuard`.
+You need the .NET 10 SDK and Node 22.
 
-- Enable SleepGuard.
-- Choose whether SleepGuard should `Pause` or `Stop`.
-- Set the continuous playback limit in minutes.
-- Set the autoplay episode limit.
-- Set the grace period, which is the delay between the prompt and the final
-  pause or stop.
-
-The Advanced section holds user filtering, media type filtering, a night-only
-time window, and custom prompt text.
-
-## Appearance settings
-
-Open `Dashboard -> Plugins -> SleepGuard -> Appearance` to customize the
-browser overlay.
-
-- Choose a solid background, a custom image URL, or the default now-playing
-  artwork background.
-- In artwork mode, SleepGuard reads Jellyfin Web metadata on a best-effort
-  basis: series backdrop first, then item backdrop, then primary image.
-- Adjust the fallback background, overlay text, continue button, dismiss
-  button, artwork dimming, artwork blur, and prompt panel opacity.
-- Check the look in the live preview before saving.
-
-Artwork backgrounds need the Jellyfin Web client to expose current playback
-metadata to the injected script. When that metadata is missing, SleepGuard
-falls back to the configured solid background without an error.
-
-## Overlay setup
-
-SleepGuard serves its browser overlay at this Jellyfin server endpoint:
-
-```text
-/SleepGuard/overlay.js
+```powershell
+git clone https://github.com/thisispivi/JellyfinSleepGuard.git
+cd JellyfinSleepGuard
+dotnet build Jellyfin.Plugin.SleepGuard.sln
 ```
 
-If Jellyfin runs under a URL prefix, for example `/jellyfin/jellyfin`, the real
-URL is under that prefix:
+`dotnet build` also compiles the TypeScript overlay.
 
-```text
-/jellyfin/jellyfin/SleepGuard/overlay.js
-```
+### Commands
 
-The overlay is installed only through a JavaScript Injector script entry. To
-load it in Jellyfin Web:
-
-1. Install a JavaScript Injector plugin for Jellyfin.
-2. Open `Dashboard -> Plugins -> JavaScript Injector`.
-3. Click `Add Script`.
-4. Name it `SleepGuard`.
-5. Paste this code into the JavaScript code box:
-
-   ```js
-   (() => {
-     const endpoint = "SleepGuard/overlay.js";
-     const getOverlayUrl = () => {
-       if (window.ApiClient && typeof window.ApiClient.getUrl === "function") {
-         return window.ApiClient.getUrl(endpoint);
-       }
-
-       const webIndex = window.location.pathname.toLowerCase().indexOf("/web");
-       const basePath =
-         webIndex >= 0 ? window.location.pathname.slice(0, webIndex) : "";
-       return window.location.origin + basePath + "/" + endpoint;
-     };
-
-     if (document.querySelector('script[data-sleepguard-overlay="true"]'))
-       return;
-
-     const script = document.createElement("script");
-     script.dataset.sleepguardOverlay = "true";
-     script.src = getOverlayUrl();
-     script.defer = true;
-     script.onerror = () =>
-       console.warn("[SleepGuard] Failed to load overlay script:", script.src);
-     document.head.appendChild(script);
-   })();
-   ```
-
-6. Enable the script.
-7. Save.
-8. Refresh Jellyfin Web in your browser.
-
-## Testing your setup
-
-These steps confirm SleepGuard works without waiting hours.
-
-1. Install SleepGuard and restart Jellyfin.
-2. Install a JavaScript Injector plugin.
-3. Add the SleepGuard loader script from [Overlay setup](#overlay-setup).
-4. Refresh Jellyfin Web.
-5. Start playing a video in Jellyfin Web.
-6. Open browser developer tools and run:
-
-   ```js
-   window.SleepGuardOverlay;
-   ```
-
-   If the overlay script loaded, this returns an object with `show`, `hide`,
-   and `settings`.
-
-7. In `Dashboard -> Plugins -> SleepGuard -> Test Mode`:
-   - Enable test mode.
-   - Set `Continuous seconds` to `15`.
-   - Enable `Dry run`.
-   - Enable `Log rule checks`.
-   - Save.
-
-8. Play something for at least 15 seconds.
-9. Check the Jellyfin server log. The continuous-time rule should fire, followed
-   by a dry-run line saying SleepGuard would send the pause or stop command.
-
-When you finish testing, disable test mode or set `Continuous seconds` back to
-`0`.
-
-## Troubleshooting
-
-| Problem                                    | What to check                                                                                                                                         |
-| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overlay does not appear                    | Confirm the JavaScript Injector script is enabled, then refresh Jellyfin Web.                                                                         |
-| `window.SleepGuardOverlay` is undefined    | The loader script did not run or the overlay failed to load. Check the browser console.                                                               |
-| `404` on `/SleepGuard/overlay.js`          | If Jellyfin is under a URL prefix, replace the old loader snippet with the current one above. Also rebuild/reinstall SleepGuard and restart Jellyfin. |
-| Prompt appears but playback does not pause | Check whether the client accepts Jellyfin remote pause/stop commands.                                                                                 |
-| Nothing happens during testing             | Enable dry run and rule-check logging, then watch the Jellyfin server log while a video plays.                                                        |
-| Too many logs                              | Turn off `Log rule checks` after testing.                                                                                                             |
-
-Useful log lines:
-
-| Log line                             | Meaning                                                  |
-| ------------------------------------ | -------------------------------------------------------- |
-| `SleepGuard session monitor started` | SleepGuard loaded.                                       |
-| `Rule ContinuousTimeRule fired`      | The continuous-time limit was reached.                   |
-| `Rule AutoplayEpisodeRule fired`     | The autoplay episode limit was reached.                  |
-| `SleepGuard sent prompt`             | Jellyfin accepted the prompt/toast request.              |
-| `SleepGuard dry run`                 | Test mode dry run is on; no pause/stop command was sent. |
-| `SleepGuard sent Pause command`      | SleepGuard sent the media-control command.               |
-| `failed to send Pause command`       | The client did not accept the remote command.            |
+| Command                                                            | What it does                      |
+| ------------------------------------------------------------------ | --------------------------------- |
+| `dotnet build Jellyfin.Plugin.SleepGuard.sln -c Release`           | Builds the plugin and the overlay |
+| `dotnet test Jellyfin.Plugin.SleepGuard.sln -c Release --no-build` | Runs the xUnit tests              |
+| `dotnet format Jellyfin.Plugin.SleepGuard.sln --verify-no-changes` | Checks formatting                 |
+| `npm ci && npm run check` (in `client/`)                           | Checks the overlay                |
+| `npm run build` (in `client/`)                                     | Builds only the overlay           |
 
 ## Development checks
 
-Run the plugin checks from the repository root:
-
-```powershell
-dotnet format Jellyfin.Plugin.SleepGuard.sln --verify-no-changes
-dotnet build Jellyfin.Plugin.SleepGuard.sln -c Release
-dotnet test Jellyfin.Plugin.SleepGuard.sln -c Release --no-build
-```
-
-For overlay changes, also run `npm ci && npm run check` from `client/`.
-[CODING_GUIDELINES.md](./CODING_GUIDELINES.md) is the coding standard.
+Before pushing, run the format check, the Release build, and the tests from the
+[command table](#commands). For overlay changes, also run `npm ci && npm run check`
+from `client/`. [CODING_GUIDELINES.md](./CODING_GUIDELINES.md) is the coding
+standard.
 
 ## Deployment
 
@@ -255,6 +133,29 @@ https://github.com/thisispivi/JellyfinSleepGuard/releases/latest/download/manife
 There is no GitHub Pages site. The committed `manifest.json` only seeds the
 release manifest.
 
+## Troubleshooting
+
+| Problem                                    | What to check                                                                                                                                                                                      |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Overlay does not appear                    | Confirm the JavaScript Injector script is enabled, then refresh Jellyfin Web.                                                                                                                      |
+| `window.SleepGuardOverlay` is undefined    | The loader script did not run or the overlay failed to load. Check the browser console.                                                                                                            |
+| `404` on `/SleepGuard/overlay.js`          | If Jellyfin is under a URL prefix, replace the old loader snippet with the current one in the [user guide](./docs/GUIDE.md#overlay-setup). Also rebuild/reinstall SleepGuard and restart Jellyfin. |
+| Prompt appears but playback does not pause | Check whether the client accepts Jellyfin remote pause/stop commands.                                                                                                                              |
+| Nothing happens during testing             | Enable dry run and rule-check logging, then watch the Jellyfin server log while a video plays.                                                                                                     |
+| Too many logs                              | Turn off `Log rule checks` after testing.                                                                                                                                                          |
+
+Useful log lines:
+
+| Log line                             | Meaning                                                  |
+| ------------------------------------ | -------------------------------------------------------- |
+| `SleepGuard session monitor started` | SleepGuard loaded.                                       |
+| `Rule ContinuousTimeRule fired`      | The continuous-time limit was reached.                   |
+| `Rule AutoplayEpisodeRule fired`     | The autoplay episode limit was reached.                  |
+| `SleepGuard sent prompt`             | Jellyfin accepted the prompt/toast request.              |
+| `SleepGuard dry run`                 | Test mode dry run is on; no pause/stop command was sent. |
+| `SleepGuard sent Pause command`      | SleepGuard sent the media-control command.               |
+| `failed to send Pause command`       | The client did not accept the remote command.            |
+
 ## Versioning and releases
 
 Releases are automatic and follow [Semantic Versioning](https://semver.org/).
@@ -265,6 +166,16 @@ Every pull request that changes code bumps the version in `build.yaml`, as
 and attaches the plugin zip and the updated `manifest.json` to it. Dependabot
 alerts and security updates are on; the `fix-vulnerabilities` skill triages
 them.
+
+## Documentation
+
+| Document                                       | Covers                                                    |
+| ---------------------------------------------- | --------------------------------------------------------- |
+| [User guide](./docs/GUIDE.md)                  | Install, settings, appearance, overlay setup, and testing |
+| [Architecture](./docs/ARCHITECTURE.md)         | Internal design for contributors                          |
+| [AGENTS.md](./AGENTS.md)                       | Workflow, versioning, and commit rules                    |
+| [CODING_GUIDELINES.md](./CODING_GUIDELINES.md) | The coding standard                                       |
+| [CHANGELOG.md](./CHANGELOG.md)                 | Changes in every version                                  |
 
 ## Project Structure
 
@@ -278,7 +189,7 @@ them.
 │   └── Configuration/    Settings and the dashboard page
 ├── tests/Jellyfin.Plugin.SleepGuard.Tests/   xUnit v3 tests
 ├── client/               TypeScript overlay for Jellyfin Web
-├── docs/ARCHITECTURE.md  Internal design for contributors
+├── docs/                 User guide and architecture notes
 ├── images/logo.png       Plugin logo
 ├── build.yaml            Plugin metadata and version
 └── manifest.json         Seed for the release manifest
