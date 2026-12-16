@@ -225,6 +225,8 @@ them.
 
 ## Credits
 
+Made by [Andrea Piras (Pivi)](https://linktree.pivi.dev/) · [GitHub](https://github.com/thisispivi)
+
 - SleepGuard is a plugin for [Jellyfin](https://jellyfin.org/) and builds
   against the Jellyfin server packages (`Jellyfin.Controller`, `Jellyfin.Data`,
   `Jellyfin.Model`), licensed under
