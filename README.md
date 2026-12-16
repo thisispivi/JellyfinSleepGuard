@@ -51,23 +51,23 @@ how to test your setup.
 The overlay on an episode of a TV series, with the default settings: the
 series backdrop, dimmed and blurred behind the prompt.
 
-![Overlay over a blurred series backdrop](./images/screenshots/overlay-series-backdrop.png)
+![Overlay over a blurred series backdrop](./docs/screenshots/overlay-series-backdrop.png)
 
 The same prompt with other appearance settings:
 
 | Episode image first | Sharp artwork, lighter panel |
 | --- | --- |
-| ![Overlay over the episode image](./images/screenshots/overlay-episode-image.png) | ![Overlay over sharp artwork](./images/screenshots/overlay-sharp-artwork.png) |
+| ![Overlay over the episode image](./docs/screenshots/overlay-episode-image.png) | ![Overlay over sharp artwork](./docs/screenshots/overlay-sharp-artwork.png) |
 | **Solid background, custom colors** | **Italian, with custom prompt text** |
-| ![Overlay with a solid background and custom colors](./images/screenshots/overlay-custom-colors.png) | ![Overlay in Italian](./images/screenshots/overlay-italian.png) |
+| ![Overlay with a solid background and custom colors](./docs/screenshots/overlay-custom-colors.png) | ![Overlay in Italian](./docs/screenshots/overlay-italian.png) |
 
 The settings page in `Dashboard -> Plugins -> SleepGuard`:
 
 | Main | Appearance |
 | --- | --- |
-| ![Main settings](./images/screenshots/settings-main.png) | ![Appearance settings with live preview](./images/screenshots/settings-appearance.png) |
+| ![Main settings](./docs/screenshots/settings-main.png) | ![Appearance settings with live preview](./docs/screenshots/settings-appearance.png) |
 | **Advanced** | **Test Mode** |
-| ![Advanced settings](./images/screenshots/settings-advanced.png) | ![Test mode settings](./images/screenshots/settings-test-mode.png) |
+| ![Advanced settings](./docs/screenshots/settings-advanced.png) | ![Test mode settings](./docs/screenshots/settings-test-mode.png) |
 
 ## How it works
 
