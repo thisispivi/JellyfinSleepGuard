@@ -52,6 +52,33 @@
       .sg-tab-panel { display: none; }
       .sg-tab-panel.active { display: block; }
 
+      .sg-about-hero,
+      .sg-about-author,
+      .sg-about-list a {
+        display: flex;
+        align-items: center;
+        gap: 0.75em;
+      }
+
+      .sg-about-hero img { width: 3em; height: 3em; }
+      .sg-about-hero p { margin: 0.2em 0; }
+      .sg-about-name { font-size: 1.2em; font-weight: 700; }
+      .sg-about-version { color: #00a4dc; font-size: 0.75em; margin-left: 0.6em; }
+      .sg-about-author img.sg-about-avatar { width: 1.75em; height: 1.75em; border-radius: 50%; }
+      .sg-about-list { list-style: none; padding: 0; max-width: 32em; }
+
+      .sg-about-list a {
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 0.5em;
+        color: inherit;
+        margin-bottom: 0.4em;
+        padding: 0.6em 0.9em;
+        text-decoration: none;
+      }
+
+      .sg-about-list small { display: block; opacity: 0.65; }
+      .sg-about-arrow { margin-left: auto; }
+
       .sg-section {
         font-size: 0.75em;
         font-weight: 700;
@@ -289,6 +316,7 @@
             <button type="button" class="sg-tab-btn" data-tab="appearance" data-i18n="tabAppearance">Appearance</button>
             <button type="button" class="sg-tab-btn" data-tab="advanced" data-i18n="tabAdvanced">Advanced</button>
             <button type="button" class="sg-tab-btn" data-tab="test" data-i18n="tabTest">Test Mode</button>
+            <button type="button" class="sg-tab-btn" data-tab="about" data-i18n="tabAbout">About</button>
           </div>
 
           <div id="tab-main" class="sg-tab-panel active">
@@ -568,7 +596,28 @@
             <p class="sg-note" data-i18n="testModeLogHelp">During testing, watch the Jellyfin server log for rule-fired and dry-run lines. The browser shortcut and overlay test button were removed because they were unreliable.</p>
           </div>
 
-          <div style="margin-top:2em">
+          <div id="tab-about" class="sg-tab-panel">
+            <div class="sg-about-hero">
+              <img src="configurationpage?name=sleepguardlogo.png" alt="">
+              <div>
+                <p class="sg-about-name">SleepGuard<a class="sg-about-version" id="AboutVersion" href="https://github.com/thisispivi/JellyfinSleepGuard/releases" target="_blank" rel="noopener noreferrer"></a></p>
+                <p class="sg-about-author"><img class="sg-about-avatar" src="configurationpage?name=sleepguardauthor.png" alt=""><span data-i18n="aboutMadeBy">Made by Andrea Piras (Pivi)</span></p>
+              </div>
+            </div>
+            <ul class="sg-about-list">
+              <li><a href="https://github.com/thisispivi/JellyfinSleepGuard" target="_blank" rel="noopener noreferrer"><span class="material-icons code" aria-hidden="true"></span><span data-i18n="aboutSource">Source code</span></a></li>
+              <li><a href="https://github.com/thisispivi" target="_blank" rel="noopener noreferrer"><span class="material-icons account_circle" aria-hidden="true"></span><span data-i18n="aboutGithub">GitHub profile</span></a></li>
+              <li><a href="https://linktree.pivi.dev/" target="_blank" rel="noopener noreferrer"><span class="material-icons public" aria-hidden="true"></span><span data-i18n="aboutAuthor">Author</span></a></li>
+            </ul>
+            <p class="sg-section" data-i18n="aboutCredits">Credits</p>
+            <ul class="sg-about-list">
+              <li><a href="https://jellyfin.org/" target="_blank" rel="noopener noreferrer"><span><strong>Jellyfin</strong><small data-i18n="aboutCreditJellyfin">Server and plugin APIs</small></span><span class="sg-about-arrow" aria-hidden="true">&#8599;</span></a></li>
+              <li><a href="https://www.typescriptlang.org/" target="_blank" rel="noopener noreferrer"><span><strong>TypeScript</strong><small data-i18n="aboutCreditTypeScript">Playback overlay</small></span><span class="sg-about-arrow" aria-hidden="true">&#8599;</span></a></li>
+              <li><a href="https://xunit.net/" target="_blank" rel="noopener noreferrer"><span><strong>xUnit.net</strong><small data-i18n="aboutCreditXunit">Automated tests</small></span><span class="sg-about-arrow" aria-hidden="true">&#8599;</span></a></li>
+            </ul>
+          </div>
+
+          <div id="sg-save" style="margin-top:2em">
             <button is="emby-button" type="submit" class="raised button-submit block">
               <span data-i18n="save">Save</span>
             </button>
@@ -648,6 +697,15 @@
           en: {
             title: "SleepGuard",
             tabMain: "Main",
+            tabAbout: "About",
+            aboutMadeBy: "Made by Andrea Piras (Pivi)",
+            aboutSource: "Source code",
+            aboutGithub: "GitHub profile",
+            aboutAuthor: "Author",
+            aboutCredits: "Credits",
+            aboutCreditJellyfin: "Server and plugin APIs",
+            aboutCreditTypeScript: "Playback overlay",
+            aboutCreditXunit: "Automated tests",
             tabAppearance: "Appearance",
             tabAdvanced: "Advanced",
             tabTest: "Test Mode",
@@ -728,6 +786,15 @@
           it: {
             title: "SleepGuard",
             tabMain: "Principale",
+            tabAbout: "Informazioni",
+            aboutMadeBy: "Creato da Andrea Piras (Pivi)",
+            aboutSource: "Codice sorgente",
+            aboutGithub: "Profilo GitHub",
+            aboutAuthor: "Autore",
+            aboutCredits: "Crediti",
+            aboutCreditJellyfin: "API del server e dei plugin",
+            aboutCreditTypeScript: "Overlay di riproduzione",
+            aboutCreditXunit: "Test automatici",
             tabAppearance: "Aspetto",
             tabAdvanced: "Avanzate",
             tabTest: "Modalita test",
@@ -979,10 +1046,21 @@
             btn.classList.toggle("active", btn.dataset.tab === name));
           page.querySelectorAll(".sg-tab-panel").forEach(panel =>
             panel.classList.toggle("active", panel.id === "tab-" + name));
+          page.querySelector("#sg-save").hidden = name === "about";
         };
 
         page.querySelectorAll(".sg-tab-btn").forEach(btn =>
           btn.addEventListener("click", () => showTab(btn.dataset.tab)));
+
+        const showVersion = () =>
+          ApiClient.getInstalledPlugins().then(plugins => {
+            const plugin = plugins.find(p => p.Id.replace(/-/g, "") === pluginId.replace(/-/g, ""));
+            if (!plugin) return;
+            const link = page.querySelector("#AboutVersion");
+            const version = plugin.Version.replace(/\.0$/, "");
+            link.textContent = "v" + version;
+            link.href = "https://github.com/thisispivi/JellyfinSleepGuard/releases/tag/v" + plugin.Version;
+          });
 
         bindAppearanceControls();
 
@@ -1050,6 +1128,7 @@
         };
 
         page.addEventListener("pageshow", () => {
+          showVersion();
           Dashboard.showLoadingMsg();
           getConfiguration()
             .then(config => {

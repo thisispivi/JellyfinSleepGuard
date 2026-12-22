@@ -16,4 +16,12 @@ public sealed class ConfigPageTests
         // Without this rule the injected label takes the second grid column and the hex field wraps into a 3.2em column.
         Assert.Contains(".sg-color-row .inputLabel", page, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("Jellyfin.Plugin.SleepGuard.Configuration.logo.png")]
+    [InlineData("Jellyfin.Plugin.SleepGuard.Configuration.author.png")]
+    public void ConfigPage_AboutImagesAreEmbedded(string resource)
+    {
+        Assert.NotNull(typeof(OverlayScriptBuilder).Assembly.GetManifestResourceInfo(resource));
+    }
 }

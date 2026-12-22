@@ -65,5 +65,12 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IPlu
             EmbeddedResourcePath = GetType().Namespace + ".Configuration.logo.png",
             EnableInMainMenu = false
         };
+
+        yield return new PluginPageInfo
+        {
+            Name = "sleepguardauthor.png",
+            EmbeddedResourcePath = GetType().Namespace + ".Configuration.author.png",
+            EnableInMainMenu = false
+        };
     }
 }
