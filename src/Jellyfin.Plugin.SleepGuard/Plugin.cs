@@ -3,6 +3,7 @@ using MediaBrowser.Common.Configuration;
 using MediaBrowser.Common.Plugins;
 using MediaBrowser.Model.Plugins;
 using MediaBrowser.Model.Serialization;
+using Microsoft.Extensions.Logging;
 
 namespace Jellyfin.Plugin.SleepGuard;
 
@@ -16,14 +17,21 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IPlu
     /// <summary>Stable plugin identifier; must match <c>guid</c> in <c>build.yaml</c> and <c>manifest.json</c>.</summary>
     public static readonly Guid PluginId = Guid.Parse("7bb5959b-5a11-45da-b9db-52eed4456090");
 
+    private readonly PluginConfigurationValidator _validator;
+
     /// <summary>
     /// Initializes a new instance of the <see cref="Plugin"/> class.
     /// </summary>
     /// <param name="applicationPaths">Jellyfin application paths.</param>
     /// <param name="xmlSerializer">Serializer used for the configuration file.</param>
-    public Plugin(IApplicationPaths applicationPaths, IXmlSerializer xmlSerializer)
+    /// <param name="logger">Logger for settings that had to be corrected.</param>
+    public Plugin(
+        IApplicationPaths applicationPaths,
+        IXmlSerializer xmlSerializer,
+        ILogger<PluginConfigurationValidator> logger)
         : base(applicationPaths, xmlSerializer)
     {
+        _validator = new PluginConfigurationValidator(logger);
         Instance = this;
     }
 
@@ -45,6 +53,17 @@ public sealed class Plugin : BasePlugin<PluginConfiguration>, IHasWebPages, IPlu
 
     /// <inheritdoc />
     public PluginConfiguration GetConfiguration() => Configuration;
+
+    /// <inheritdoc />
+    public override void UpdateConfiguration(BasePluginConfiguration configuration)
+    {
+        if (configuration is PluginConfiguration settings)
+        {
+            _validator.Validate(settings);
+        }
+
+        base.UpdateConfiguration(configuration);
+    }
 
     /// <inheritdoc />
     public IEnumerable<PluginPageInfo> GetPages()

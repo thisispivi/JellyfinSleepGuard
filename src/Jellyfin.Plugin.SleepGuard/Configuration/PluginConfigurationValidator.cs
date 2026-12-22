@@ -3,7 +3,7 @@ using Microsoft.Extensions.Logging;
 namespace Jellyfin.Plugin.SleepGuard.Configuration;
 
 /// <summary>
-/// Validates and sanitises a <see cref="PluginConfiguration"/> at startup.
+/// Validates and sanitises a <see cref="PluginConfiguration"/> at startup and on every save.
 /// Invalid values are clamped to safe defaults and a warning is logged; the plugin never crashes on bad config.
 /// </summary>
 public sealed class PluginConfigurationValidator

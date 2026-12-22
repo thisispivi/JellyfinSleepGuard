@@ -1073,7 +1073,7 @@
             const version = plugin.Version.replace(/\.0$/, "");
             link.textContent = "v" + version;
             link.href = "https://github.com/thisispivi/JellyfinSleepGuard/releases/tag/v" + plugin.Version;
-          });
+          }).catch(err => console.error("SleepGuard failed to read its version", err));
 
         bindAppearanceControls();
 
