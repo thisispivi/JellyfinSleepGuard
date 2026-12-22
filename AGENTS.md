@@ -36,6 +36,9 @@ For overlay changes, also run `npm ci && npm run check` from `client/`.
 
 - `targetAbi` in `build.yaml` sets the minimum Jellyfin server. Raise it, and
   the Jellyfin package references, only on purpose, as a major change.
+- New UI follows the Jellyfin dashboard's look (its form classes, dark surfaces
+  and blue accent) unless the task says otherwise. A design
+  borrowed from another project lends its layout, not its look.
 - Never edit `manifest.json` by hand; CI rebuilds the published manifest.
 
 ## Versioning and releases
