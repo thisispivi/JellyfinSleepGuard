@@ -92,11 +92,16 @@ public sealed class PlaybackTracker
     public void ApplyStart(PlaybackEvent playbackEvent, PlaybackTransition transition, DateTimeOffset now)
     {
         LastAccessedUtc = now;
+
+        // The monitor cancels the grace timer on every start, so a prompt can no longer be pending.
+        PendingPromptUntilUtc = null;
+
         switch (transition)
         {
             case PlaybackTransition.AutoplayNext:
                 UpdateIdentity(playbackEvent);
                 EpisodesInChain++;
+                LastActionAtUtc = null;
                 IsPaused = playbackEvent.IsPaused;
                 LastPausedAtUtc = playbackEvent.IsPaused ? now : null;
                 LastStoppedAtUtc = null;

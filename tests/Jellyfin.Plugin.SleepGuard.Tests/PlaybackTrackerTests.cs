@@ -44,6 +44,42 @@ public sealed class PlaybackTrackerTests
         Assert.True(tracker.ContinuousElapsed > TimeSpan.FromMinutes(30));
     }
 
+    [Fact]
+    public void AutoplayAfterAnUnansweredPromptLetsRulesFireAgain()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var tracker = new PlaybackTracker(Event(), now);
+        tracker.MarkPromptPending(now.AddSeconds(60));
+
+        tracker.ApplyStart(Event(), PlaybackTransition.AutoplayNext, now.AddSeconds(30));
+
+        Assert.False(tracker.HasPendingOrCompletedAction);
+    }
+
+    [Fact]
+    public void AutoplayAfterAnIssuedActionLetsRulesFireAgain()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var tracker = new PlaybackTracker(Event(), now);
+        tracker.MarkActionIssued(now, suppressPauseEvent: false);
+
+        tracker.ApplyStart(Event(), PlaybackTransition.AutoplayNext, now.AddSeconds(30));
+
+        Assert.False(tracker.HasPendingOrCompletedAction);
+    }
+
+    [Fact]
+    public void RepeatedStartOfTheSameItemClearsThePendingPrompt()
+    {
+        var now = DateTimeOffset.UtcNow;
+        var tracker = new PlaybackTracker(Event(), now);
+        tracker.MarkPromptPending(now.AddSeconds(60));
+
+        tracker.ApplyStart(Event(), PlaybackTransition.Tick, now.AddSeconds(30));
+
+        Assert.Null(tracker.PendingPromptUntilUtc);
+    }
+
     private static PlaybackEvent Event(
         Guid? itemId = null,
         Guid? seriesId = null,

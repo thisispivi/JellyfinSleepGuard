@@ -10,6 +10,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Jellyfin.Common" Version="12.0.0" PrivateAssets="all" />
     <PackageReference Include="Jellyfin.Data" Version="12.0.0" PrivateAssets="all" />
     <PackageReference Include="Jellyfin.Model" Version="12.0.0" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />

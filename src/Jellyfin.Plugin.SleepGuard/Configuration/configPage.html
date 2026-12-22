@@ -322,15 +322,15 @@
         </div>
 
         <form id="SleepGuardConfigForm">
-          <div class="sg-tabs" id="sg-tabs">
-            <button type="button" class="sg-tab-btn active" data-tab="main" data-i18n="tabMain">Main</button>
-            <button type="button" class="sg-tab-btn" data-tab="appearance" data-i18n="tabAppearance">Appearance</button>
-            <button type="button" class="sg-tab-btn" data-tab="advanced" data-i18n="tabAdvanced">Advanced</button>
-            <button type="button" class="sg-tab-btn" data-tab="test" data-i18n="tabTest">Test Mode</button>
-            <button type="button" class="sg-tab-btn" data-tab="about" data-i18n="tabAbout">About</button>
+          <div class="sg-tabs" id="sg-tabs" role="tablist" aria-label="SleepGuard">
+            <button type="button" class="sg-tab-btn active" role="tab" id="sg-tab-main" aria-controls="tab-main" aria-selected="true" data-tab="main" data-i18n="tabMain">Main</button>
+            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-appearance" aria-controls="tab-appearance" aria-selected="false" data-tab="appearance" data-i18n="tabAppearance">Appearance</button>
+            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-advanced" aria-controls="tab-advanced" aria-selected="false" data-tab="advanced" data-i18n="tabAdvanced">Advanced</button>
+            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-test" aria-controls="tab-test" aria-selected="false" data-tab="test" data-i18n="tabTest">Test Mode</button>
+            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-about" aria-controls="tab-about" aria-selected="false" data-tab="about" data-i18n="tabAbout">About</button>
           </div>
 
-          <div id="tab-main" class="sg-tab-panel active">
+          <div id="tab-main" class="sg-tab-panel active" role="tabpanel" aria-labelledby="sg-tab-main">
             <p class="sg-section" data-i18n="sectionBasics">Basics</p>
 
             <label class="checkboxContainer">
@@ -376,14 +376,14 @@
             <p class="sg-note" data-i18n="overlaySetupDescription">Install a JavaScript Injector plugin, add a script named SleepGuard, paste this code, enable it, save, then refresh Jellyfin Web.</p>
 
             <div class="sg-snippet">
-              <textarea id="InjectorSnippet" readonly spellcheck="false"></textarea>
+              <textarea id="InjectorSnippet" aria-label="SleepGuard script" readonly spellcheck="false"></textarea>
               <div class="sg-copy-row">
                 <button type="button" class="sg-copy-btn" id="CopyInjectorSnippet" data-i18n="copySnippet">Copy script</button>
               </div>
             </div>
           </div>
 
-          <div id="tab-appearance" class="sg-tab-panel">
+          <div id="tab-appearance" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-appearance">
             <p class="sg-section" data-i18n="sectionAppearanceTheme">Theme</p>
 
             <div class="sg-preview" id="OverlayPreview">
@@ -506,7 +506,7 @@
             </div>
           </div>
 
-          <div id="tab-advanced" class="sg-tab-panel">
+          <div id="tab-advanced" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-advanced">
             <p class="sg-section" data-i18n="sectionLanguage">Language and Prompt</p>
 
             <div class="selectContainer">
@@ -579,7 +579,7 @@
             </div>
           </div>
 
-          <div id="tab-test" class="sg-tab-panel">
+          <div id="tab-test" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-test">
             <div class="sg-test-panel">
               <label class="checkboxContainer">
                 <input is="emby-checkbox" type="checkbox" id="TestModeEnabled">
@@ -607,7 +607,7 @@
             <p class="sg-note" data-i18n="testModeLogHelp">During testing, watch the Jellyfin server log for rule-fired and dry-run lines. The browser shortcut and overlay test button were removed because they were unreliable.</p>
           </div>
 
-          <div id="tab-about" class="sg-tab-panel">
+          <div id="tab-about" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-about">
             <div class="sg-about-hero">
               <img src="configurationpage?name=sleepguardlogo.png" alt="">
               <div class="sg-about-identity">
@@ -1053,8 +1053,10 @@
         const getConfiguration = () => ApiClient.getPluginConfiguration(pluginId);
 
         const showTab = name => {
-          page.querySelectorAll(".sg-tab-btn").forEach(btn =>
-            btn.classList.toggle("active", btn.dataset.tab === name));
+          page.querySelectorAll(".sg-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.tab === name);
+            btn.setAttribute("aria-selected", String(btn.dataset.tab === name));
+          });
           page.querySelectorAll(".sg-tab-panel").forEach(panel =>
             panel.classList.toggle("active", panel.id === "tab-" + name));
           page.querySelector("#sg-save").hidden = name === "about";
@@ -1071,7 +1073,7 @@
             const version = plugin.Version.replace(/\.0$/, "");
             link.textContent = "v" + version;
             link.href = "https://github.com/thisispivi/JellyfinSleepGuard/releases/tag/v" + plugin.Version;
-          });
+          }).catch(err => console.error("SleepGuard failed to read its version", err));
 
         bindAppearanceControls();
 
@@ -1080,10 +1082,17 @@
         page.querySelector("#CopyInjectorSnippet").addEventListener("click", () => {
           const lang = currentLang();
           const btn = page.querySelector("#CopyInjectorSnippet");
-          navigator.clipboard.writeText(injectorSnippet).then(() => {
+          const showCopied = () => {
             btn.textContent = getText(lang, "copied");
             setTimeout(() => { btn.textContent = getText(lang, "copySnippet"); }, 1500);
-          });
+          };
+          // Browsers only offer navigator.clipboard over HTTPS, and Jellyfin often runs over plain HTTP.
+          const copySelection = () => {
+            page.querySelector("#InjectorSnippet").select();
+            if (document.execCommand("copy")) showCopied();
+          };
+          if (navigator.clipboard) navigator.clipboard.writeText(injectorSnippet).then(showCopied, copySelection);
+          else copySelection();
         });
 
         page.querySelector("#SleepGuardLanguage").addEventListener("change", e => {
