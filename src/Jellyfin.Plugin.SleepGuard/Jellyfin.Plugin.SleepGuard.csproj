@@ -4,7 +4,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <AssemblyName>Jellyfin.Plugin.SleepGuard</AssemblyName>
     <RootNamespace>Jellyfin.Plugin.SleepGuard</RootNamespace>
-    <Version>0.2.6.0</Version>
+    <Version>0.3.0.0</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
@@ -14,6 +14,9 @@
     <EmbeddedResource Include="Configuration\configPage.html" />
     <EmbeddedResource Include="..\..\images\logo.png">
       <LogicalName>Jellyfin.Plugin.SleepGuard.Configuration.logo.png</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="..\..\images\author.png">
+      <LogicalName>Jellyfin.Plugin.SleepGuard.Configuration.author.png</LogicalName>
     </EmbeddedResource>
     <EmbeddedResource Include="..\..\client\dist\sleepguard-overlay.js">
       <LogicalName>Jellyfin.Plugin.SleepGuard.Api.overlay.js</LogicalName>

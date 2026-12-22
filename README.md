@@ -68,6 +68,7 @@ The settings page in `Dashboard -> Plugins -> SleepGuard`:
 | ![Main settings](./docs/screenshots/settings-main.png) | ![Appearance settings with live preview](./docs/screenshots/settings-appearance.png) |
 | **Advanced** | **Test Mode** |
 | ![Advanced settings](./docs/screenshots/settings-advanced.png) | ![Test mode settings](./docs/screenshots/settings-test-mode.png) |
+| ![About tab](./docs/screenshots/settings-about.png) | |
 
 ## How it works
 
