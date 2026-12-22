@@ -152,8 +152,8 @@ interface Window {
 
     const settings: SleepGuardSettings = {
         language:                 serverConfig.language                         ?? "auto",
-        promptText:               serverConfig.promptMessage                    ?? null,
-        headerText:               serverConfig.promptHeader                     ?? null,
+        promptText:               serverConfig.promptMessage?.trim()            || null,
+        headerText:               serverConfig.promptHeader?.trim()             || null,
         backgroundMode:           normalizeBackgroundMode(serverConfig.overlayBackgroundMode),
         artworkPreference:        normalizeArtworkPreference(serverConfig.overlayArtworkPreference),
         backgroundColor:          normalizeHexColor(serverConfig.overlayBackgroundColor, "#05080D"),
@@ -365,14 +365,18 @@ interface Window {
     };
 
     const showOverlay = (): void => {
-        observer.disconnect();
-
         if (document.getElementById(overlayId)) return;
         if (!isPlaybackPage()) return;
+        observer.disconnect();
         pausePlayback();
+        const previousFocus = document.activeElement;
 
         const overlay = document.createElement("div");
         overlay.id = overlayId;
+        overlay.setAttribute("role", "dialog");
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("aria-labelledby", `${overlayId}-title`);
+        overlay.setAttribute("aria-describedby", `${overlayId}-message`);
         applyAppearanceVariables(overlay);
 
         const artwork = document.createElement("div");
@@ -387,10 +391,12 @@ interface Window {
         panel.className = "sleepguard-panel";
 
         const titleEl = document.createElement("div");
+        titleEl.id = `${overlayId}-title`;
         titleEl.className = "sleepguard-title";
         titleEl.textContent = getText("headerText");
 
         const messageEl = document.createElement("div");
+        messageEl.id = `${overlayId}-message`;
         messageEl.className = "sleepguard-message";
         messageEl.textContent = getText("promptText");
 
@@ -511,6 +517,19 @@ interface Window {
         transform: translateY(-1px);
       }
 
+      #${overlayId} button:focus-visible {
+        outline: 3px solid var(--sg-text-color);
+        outline-offset: 3px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        #${overlayId},
+        #${overlayId} * {
+          animation: none;
+          transition: none;
+        }
+      }
+
       #${overlayId} .sleepguard-continue {
         background: var(--sg-primary-button-color);
         color: var(--sg-primary-button-text-color);
@@ -526,6 +545,7 @@ interface Window {
 
         function cleanup(): void {
             document.removeEventListener("keydown", handleKey);
+            if (previousFocus instanceof HTMLElement) previousFocus.focus();
         }
 
         function handleKey(e: KeyboardEvent): void {
@@ -533,7 +553,12 @@ interface Window {
                 cleanup();
                 removeOverlay();
             }
-            if (e.key === "Enter") {
+            if (e.key === "Tab") {
+                e.preventDefault();
+                (document.activeElement === continueButton ? dismissButton : continueButton).focus();
+            }
+            // A focused button handles Enter itself; this covers clients that moved focus elsewhere.
+            if (e.key === "Enter" && !overlay.contains(document.activeElement)) {
                 cleanup();
                 removeOverlay();
                 resumePlayback();
@@ -554,6 +579,7 @@ interface Window {
         });
 
         document.body.appendChild(overlay);
+        continueButton.focus();
         void applyBackground(overlay);
     };
 
