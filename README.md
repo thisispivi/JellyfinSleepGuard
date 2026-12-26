@@ -7,7 +7,7 @@
 A Jellyfin server plugin, written in C# on .NET 10, that pauses or stops
 playback when a session looks like it has turned into an overnight autoplay
 run. An optional "Are you still watching?" overlay for Jellyfin Web is written
-in TypeScript and loaded through a JavaScript Injector plugin.
+in TypeScript and loads by itself.
 
 ![C#](https://img.shields.io/badge/c%23-%23239120.svg?style=for-the-badge&logo=csharp&logoColor=white) ![.NET](https://img.shields.io/badge/.net-512BD4.svg?style=for-the-badge&logo=dotnet&logoColor=white) ![Jellyfin](https://img.shields.io/badge/jellyfin-00A4DC.svg?style=for-the-badge&logo=jellyfin&logoColor=white) ![TypeScript](https://img.shields.io/badge/typescript-%23007ACC.svg?style=for-the-badge&logo=typescript&logoColor=white) ![Node.js](https://img.shields.io/badge/node.js-6DA55F.svg?style=for-the-badge&logo=node.js&logoColor=white) ![npm](https://img.shields.io/badge/npm-%23CB3837.svg?style=for-the-badge&logo=npm&logoColor=white) ![xUnit](https://img.shields.io/badge/xunit-5E2750.svg?style=for-the-badge) ![GitHub Actions](https://img.shields.io/badge/github_actions-2088FF.svg?style=for-the-badge&logo=githubactions&logoColor=white) ![AI-generated](https://img.shields.io/badge/ai--generated-FF69B4.svg?style=for-the-badge)
 
@@ -63,11 +63,11 @@ The same prompt with other appearance settings:
 
 The settings page in `Dashboard -> Plugins -> SleepGuard`:
 
-| Main | Appearance |
+| General | Appearance |
 | --- | --- |
-| ![Main settings](./docs/screenshots/settings-main.png) | ![Appearance settings with live preview](./docs/screenshots/settings-appearance.png) |
-| **Advanced** | **Test Mode** |
-| ![Advanced settings](./docs/screenshots/settings-advanced.png) | ![Test mode settings](./docs/screenshots/settings-test-mode.png) |
+| ![General settings](./docs/screenshots/settings-main.png) | ![Appearance settings with live preview](./docs/screenshots/settings-appearance.png) |
+| **Schedule and users** | **Test mode** |
+| ![Schedule and user settings](./docs/screenshots/settings-advanced.png) | ![Test mode settings](./docs/screenshots/settings-test-mode.png) |
 | ![About tab](./docs/screenshots/settings-about.png) | |
 
 ## How it works
@@ -78,15 +78,14 @@ flowchart LR
     Monitor --> Rules["Rules: continuous time, autoplay episodes"]
     Rules --> Prompt["Prompt and grace period"]
     Prompt --> Action["Pause or stop command"]
-    Server["SleepGuard plugin"] -->|"/SleepGuard/overlay.js"| Injector["JavaScript Injector"]
-    Injector --> Web["Overlay in Jellyfin Web"]
+    Server["SleepGuard plugin"] -->|"adds /SleepGuard/overlay.js to the page"| Web["Overlay in Jellyfin Web"]
 ```
 
 1. The plugin follows every playback session on the server and counts
    continuous play time and autoplay episodes.
 2. When a rule fires, SleepGuard sends a prompt. If nobody answers within the
    grace period, it pauses or stops playback.
-3. The optional browser overlay, loaded through a JavaScript Injector plugin,
+3. The optional browser overlay, which the plugin adds to Jellyfin Web,
    shows the "Are you still watching?" prompt in Jellyfin Web. Without it, the
    pause or stop still fires.
 
@@ -157,21 +156,21 @@ release manifest.
 
 - The plugin runs inside Jellyfin and only sends pause, stop, and prompt
   commands to sessions on that server.
-- `GET /SleepGuard/overlay.js` is anonymous, because the JavaScript Injector
-  loader cannot add a token. It returns only the overlay display settings,
-  with `no-cache, no-store`.
+- `GET /SleepGuard/overlay.js` is anonymous, because the browser loads it with
+  a plain script tag that cannot add a token. It returns only the overlay
+  display settings, with `no-cache, no-store`.
 - The overlay has no runtime dependencies and is embedded in the plugin DLL.
 
 ## Troubleshooting
 
 | Problem                                    | What to check                                                                                                                                                                                      |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Overlay does not appear                    | Confirm the JavaScript Injector script is enabled, then refresh Jellyfin Web.                                                                                                                      |
+| Overlay does not appear                    | Confirm `Full-screen prompt in Jellyfin Web` is on, then restart Jellyfin and refresh Jellyfin Web.                                                                                                |
 | `window.SleepGuardOverlay` is undefined    | The loader script did not run or the overlay failed to load. Check the browser console.                                                                                                            |
-| `404` on `/SleepGuard/overlay.js`          | If Jellyfin is under a URL prefix, replace the old loader snippet with the current one in the [user guide](./docs/GUIDE.md#overlay-setup). Also rebuild/reinstall SleepGuard and restart Jellyfin. |
+| `404` on `/SleepGuard/overlay.js`          | Reinstall SleepGuard and restart Jellyfin.                                                                                                                                                         |
 | Prompt appears but playback does not pause | Check whether the client accepts Jellyfin remote pause/stop commands.                                                                                                                              |
 | Nothing happens during testing             | Enable dry run and rule-check logging, then watch the Jellyfin server log while a video plays.                                                                                                     |
-| Too many logs                              | Turn off `Log rule checks` after testing.                                                                                                                                                          |
+| Too many logs                              | Turn off `Log every check` after testing.                                                                                                                                                          |
 
 Useful log lines:
 
@@ -219,7 +218,7 @@ them.
 ├── tests/Jellyfin.Plugin.SleepGuard.Tests/   xUnit v3 tests
 ├── client/               TypeScript overlay for Jellyfin Web
 ├── docs/                 User guide and architecture notes
-├── images/logo.png       Plugin logo
+├── images/logo-mark.png       Plugin logo
 ├── build.yaml            Plugin metadata and version
 └── manifest.json         Seed for the release manifest
 ```
@@ -234,9 +233,6 @@ Made by [Andrea Piras (Pivi)](https://linktree.pivi.dev/) · [GitHub](https://gi
   [GPL-2.0](https://github.com/jellyfin/jellyfin/blob/master/LICENSE). This
   project is independent and is not affiliated with or endorsed by the
   Jellyfin project.
-- The browser overlay is loaded through the
-  [JavaScript Injector](https://github.com/n00bcodr/Jellyfin-JavaScript-Injector)
-  plugin.
 - Tests use [xUnit](https://xunit.net/) (Apache 2.0).
 
 ## License

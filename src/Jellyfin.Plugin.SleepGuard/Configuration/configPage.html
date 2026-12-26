@@ -4,32 +4,31 @@
   <title>SleepGuard</title>
 </head>
 <body>
-  <div id="SleepGuardConfigPage" data-role="page" class="page type-interior pluginConfigurationPage"
-       data-require="emby-input,emby-button,emby-checkbox,emby-select">
+  <div id="SleepGuardConfigPage" data-role="page" class="page type-interior pluginConfigurationPage">
     <!-- Jellyfin Web keeps only this data-role="page" element and drops <head>, so the styles must live here. -->
     <style>
-      .sg-header {
-        display: flex;
-        align-items: center;
-        gap: 1em;
-        margin-bottom: 1.25em;
+      #SleepGuardConfigPage {
+        --sg-accent: #00a4dc;
+        --sg-card: color-mix(in srgb, currentColor 6%, transparent);
+        --sg-line: color-mix(in srgb, currentColor 12%, transparent);
+        --sg-control: color-mix(in srgb, currentColor 9%, transparent);
+        --sg-control-line: color-mix(in srgb, currentColor 48%, transparent);
       }
 
-      .sg-logo {
-        width: 4.5em;
-        height: auto;
-        flex: 0 0 auto;
-      }
+      /* Jellyfin clips this wrapper, which stops the preview and the save bar from sticking. */
+      #SleepGuardConfigPage > [data-role="content"] { overflow: visible; }
 
+      .sg-page { max-width: 72em; }
+      /* Jellyfin caps every form at a width that leaves no room for the preview. */
+      .sg-page form { max-width: none; }
+      .sg-tab-panel:not(#tab-appearance), .sg-save { box-sizing: border-box; max-width: 54em; }
+      .sg-page [hidden] { display: none !important; }
+
+      .sg-header { display: flex; align-items: center; gap: 1em; margin-bottom: 1em; }
+      .sg-logo { width: 3.25em; height: 3.25em; flex: none; object-fit: contain; }
       .sg-title { margin: 0; }
 
-      .sg-tabs {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0;
-        border-bottom: 2px solid rgba(255,255,255,0.12);
-        margin-bottom: 1.4em;
-      }
+      .sg-tabs { display: flex; gap: 0.25em; overflow-x: auto; border-bottom: 1px solid var(--sg-line); margin-bottom: 1.5em; }
 
       .sg-tab-btn {
         background: none;
@@ -37,20 +36,177 @@
         border-bottom: 3px solid transparent;
         color: inherit;
         cursor: pointer;
-        font-size: 0.9em;
+        flex: none;
+        font: inherit;
         font-weight: 600;
-        margin-bottom: -2px;
-        opacity: 0.68;
-        padding: 0.7em 1em;
+        min-height: 3em;
+        opacity: 0.75;
+        padding: 0 1em;
       }
 
-      .sg-tab-btn.active {
-        border-bottom-color: #00a4dc;
-        opacity: 1;
-      }
-
+      .sg-tab-btn:hover { opacity: 1; }
+      .sg-tab-btn.active { border-bottom-color: var(--sg-accent); opacity: 1; }
       .sg-tab-panel { display: none; }
       .sg-tab-panel.active { display: block; }
+
+      .sg-page :is(button, input, select, a):focus-visible { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+
+      .sg-card { background: var(--sg-card); border-radius: 0.75em; margin: 0 0 1.25em; padding: 0.35em 1.25em; }
+      .sg-card > h3 { font-size: 1.05em; font-weight: 600; margin: 0; padding: 0.95em 0 0.5em; }
+
+      .sg-row { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6em 1.5em; min-height: 3em; padding: 0.7em 0; }
+      .sg-row + .sg-row { border-top: 1px solid var(--sg-line); }
+      .sg-row.is-off { opacity: 0.5; }
+      .sg-row-text { flex: 1 1 16em; min-width: 0; }
+      .sg-row-text label, .sg-row-text .sg-label { display: block; font-weight: 500; }
+      .sg-hint { display: block; font-size: 0.88em; line-height: 1.45; margin-top: 0.15em; opacity: 0.75; }
+      .sg-row-wide { flex: 1 1 100%; }
+
+      .sg-status { align-items: center; display: flex; gap: 1.5em; padding: 1.15em 1.25em; }
+      .sg-status label { font-size: 1.25em; font-weight: 600; }
+      .sg-status p { line-height: 1.5; margin: 0.25em 0 0; opacity: 0.85; }
+      .sg-status > div { flex: 1; min-width: 0; }
+
+      .sg-switch {
+        appearance: none;
+        -webkit-appearance: none;
+        background: var(--sg-control);
+        border: 1px solid var(--sg-control-line);
+        border-radius: 999px;
+        color: inherit;
+        cursor: pointer;
+        flex: none;
+        height: 1.75em;
+        margin: 0;
+        position: relative;
+        transition: background 140ms ease-out;
+        width: 3em;
+      }
+
+      .sg-switch::before {
+        background: currentColor;
+        border-radius: 50%;
+        content: "";
+        height: 1.15em;
+        left: 0.25em;
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        transition: transform 140ms ease-out;
+        width: 1.15em;
+      }
+
+      .sg-switch:checked { background: var(--sg-accent); border-color: var(--sg-accent); }
+      .sg-switch:checked::before { background: #fff; transform: translate(1.2em, -50%); }
+      .sg-switch:disabled { cursor: default; }
+
+      .sg-field {
+        background: var(--sg-control);
+        border: 1px solid var(--sg-control-line);
+        border-radius: 0.4em;
+        box-sizing: border-box;
+        color: inherit;
+        font: inherit;
+        min-height: 2.75em;
+        padding: 0 0.75em;
+        width: 100%;
+      }
+
+      select.sg-field { max-width: 18em; }
+      select.sg-field option { background: #202020; color: #fff; }
+      input.sg-field[type="time"] { color-scheme: dark; width: auto; }
+      .sg-number { align-items: center; display: flex; gap: 0.6em; }
+      .sg-number .sg-field { font-variant-numeric: tabular-nums; text-align: right; width: 6em; }
+      .sg-number span { min-width: 4.5em; opacity: 0.8; }
+      .sg-times { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6em; }
+
+      .sg-segments { border: 1px solid var(--sg-control-line); border-radius: 0.4em; display: inline-flex; flex-wrap: wrap; overflow: hidden; }
+      .sg-segments label { cursor: pointer; position: relative; }
+      .sg-segments input { cursor: pointer; height: 100%; inset: 0; margin: 0; opacity: 0; position: absolute; width: 100%; }
+      .sg-segments span { align-items: center; display: flex; min-height: 2.6em; padding: 0 1.1em; }
+      .sg-segments input:checked + span { background: var(--sg-accent); color: #fff; font-weight: 600; }
+      .sg-segments input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -4px; }
+
+      .sg-users { display: grid; gap: 0.5em; grid-template-columns: repeat(auto-fill, minmax(13em, 1fr)); }
+      .sg-user { align-items: center; background: var(--sg-control); border: 1px solid transparent; border-radius: 0.5em; cursor: pointer; display: flex; gap: 0.7em; min-height: 3.25em; padding: 0 0.75em; }
+      .sg-user:has(input:checked) { border-color: var(--sg-accent); }
+      .sg-user input { color-scheme: dark; accent-color: var(--sg-accent); height: 1.2em; margin: 0 0 0 auto; width: 1.2em; }
+      .sg-user-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .sg-avatar { align-items: center; background: var(--sg-line) center / cover; border-radius: 50%; display: flex; flex: none; font-weight: 600; height: 2.1em; justify-content: center; width: 2.1em; }
+
+      .sg-look { align-items: start; display: grid; gap: 0 1.5em; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+      .sg-look-preview { grid-column: 2; position: sticky; top: 5em; }
+      .sg-look-controls { grid-column: 1; grid-row: 1; }
+
+      .sg-range { align-items: center; display: flex; flex: 1 1 12em; gap: 0.9em; }
+      .sg-range input { accent-color: var(--sg-accent); cursor: pointer; flex: 1; min-width: 0; }
+      .sg-range span { font-variant-numeric: tabular-nums; min-width: 3em; text-align: right; }
+
+      .sg-color { align-items: center; display: flex; gap: 0.6em; }
+      .sg-color input[type="color"] { background: none; color: inherit; border: 1px solid var(--sg-control-line); border-radius: 0.4em; box-sizing: border-box; cursor: pointer; height: 2.75em; padding: 0.2em; width: 3.25em; }
+      .sg-color .sg-field { font-variant-numeric: tabular-nums; width: 6.5em; }
+
+      .sg-preview {
+        aspect-ratio: 16 / 10;
+        background: var(--sg-preview-bg);
+        border-radius: 0.75em;
+        color: var(--sg-preview-text);
+        container-type: inline-size;
+        display: grid;
+        overflow: hidden;
+        place-items: center;
+        position: relative;
+      }
+
+      .sg-preview-bg, .sg-preview-dim { opacity: 0; position: absolute; }
+      .sg-preview.has-image :is(.sg-preview-bg, .sg-preview-dim) { opacity: 1; }
+      .sg-preview-bg { background-position: center; background-size: cover; filter: blur(var(--sg-preview-blur)); inset: -24px; }
+      .sg-preview-dim { background: rgba(0,0,0,var(--sg-preview-dim)); inset: 0; }
+
+      .sg-preview-panel {
+        background: rgba(10,14,22,var(--sg-preview-panel));
+        border: 1px solid rgba(255,255,255,0.16);
+        border-radius: 8px;
+        box-sizing: border-box;
+        padding: 5cqw 3.5cqw;
+        position: relative;
+        text-align: center;
+        width: 78cqw;
+      }
+
+      .sg-preview-title { font-size: max(12px, 2.6cqw); margin-bottom: 2.4cqw; opacity: 0.76; overflow-wrap: anywhere; }
+      .sg-preview-message { font-size: 7cqw; font-weight: 700; line-height: 1.05; margin-bottom: 4.5cqw; overflow-wrap: anywhere; }
+      .sg-preview-actions { display: flex; flex-wrap: wrap; gap: 1.8cqw; justify-content: center; }
+      .sg-preview-actions span { border-radius: 6px; font-size: max(12px, 2.4cqw); font-weight: 600; padding: 0.85em 1.2em; }
+      .sg-preview-primary { background: var(--sg-preview-primary); color: var(--sg-preview-primary-text); }
+      .sg-preview-secondary { background: var(--sg-preview-secondary); color: var(--sg-preview-secondary-text); }
+
+      .sg-save {
+        align-items: center;
+        background: color-mix(in srgb, currentColor 12%, #101010);
+        border-radius: 0.75em;
+        bottom: 1em;
+        box-shadow: 0 6px 24px rgba(0,0,0,0.35);
+        display: flex;
+        gap: 1em;
+        justify-content: space-between;
+        padding: 0.6em 0.75em 0.6em 1.25em;
+        position: sticky;
+        z-index: 2;
+      }
+
+      .sg-save button { background: var(--sg-accent); border: 0; border-radius: 0.4em; color: #fff; cursor: pointer; font: inherit; font-weight: 600; min-height: 2.75em; padding: 0 2em; }
+      .sg-save button:disabled { background: var(--sg-control); color: inherit; cursor: default; opacity: 0.6; }
+
+      @media (max-width: 70em) {
+        .sg-look { grid-template-columns: minmax(0, 1fr); }
+        .sg-look-preview, .sg-look-controls { grid-column: 1; grid-row: auto; }
+        .sg-look-preview { margin-bottom: 1.25em; position: static; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .sg-switch, .sg-switch::before { transition: none; }
+      }
 
       .sg-about-hero {
         display: flex;
@@ -63,7 +219,7 @@
         background: linear-gradient(135deg, rgba(0,164,220,0.22), rgba(127,127,127,0.08) 70%);
       }
 
-      .sg-about-hero > img { width: 3em; height: 3em; border-radius: 0.6em; object-fit: cover; }
+      .sg-about-hero > img { width: 3.5em; height: 3.5em; object-fit: contain; }
       .sg-about-identity { flex: 1 1 11em; min-width: 0; }
       .sg-about-identity p { margin: 0; }
       .sg-about-name { font-size: 1.2em; font-weight: 700; }
@@ -90,521 +246,214 @@
       .sg-about-credits a { justify-content: space-between; height: 100%; box-sizing: border-box; background: rgba(127,127,127,0.12); border-radius: 0.6em; padding: 0.6em 0.8em; }
       .sg-about-credits small { display: block; opacity: 0.65; }
 
-      .sg-section {
-        font-size: 0.75em;
-        font-weight: 700;
-        letter-spacing: 0.06em;
-        margin: 1.6em 0 0.65em;
-        opacity: 0.65;
-        text-transform: uppercase;
-      }
-
-      .sg-section:first-child { margin-top: 0; }
-
-      .sg-note {
-        line-height: 1.5;
-        margin: 0.4em 0 1em;
-        opacity: 0.78;
-      }
-
-      .sg-snippet {
-        background: rgba(0,0,0,0.26);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 6px;
-        margin: 0.8em 0;
-        padding: 0.85em;
-      }
-
-      .sg-snippet textarea {
-        background: transparent;
-        border: 0;
-        color: inherit;
-        display: block;
-        font-family: monospace;
-        font-size: 13px;
-        min-height: 170px;
-        resize: vertical;
-        width: 100%;
-        white-space: pre;
-      }
-
-      .sg-copy-row {
-        display: flex;
-        justify-content: flex-end;
-        margin-top: 0.6em;
-      }
-
-      .sg-copy-btn {
-        background: rgba(255,255,255,0.12);
-        border: 0;
-        border-radius: 4px;
-        color: inherit;
-        cursor: pointer;
-        font-size: 13px;
-        padding: 0.45em 0.8em;
-      }
-
-      .sg-test-panel {
-        background: rgba(0, 164, 220, 0.1);
-        border: 1px solid rgba(0, 164, 220, 0.28);
-        border-radius: 6px;
-        margin-bottom: 1.2em;
-        padding: 1em;
-      }
-
-      .sg-appearance-grid {
-        display: grid;
-        gap: 1em;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      }
-
-      .sg-color-field {
-        background: rgba(255,255,255,0.045);
-        border: 1px solid rgba(255,255,255,0.08);
-        border-radius: 6px;
-        padding: 0.85em;
-      }
-
-      .sg-color-field label {
-        display: block;
-        font-size: 0.88em;
-        font-weight: 600;
-        margin-bottom: 0.65em;
-        opacity: 0.86;
-      }
-
-      .sg-color-row {
-        align-items: center;
-        display: grid;
-        gap: 0.7em;
-        grid-template-columns: 3.2em 1fr;
-      }
-
-      .sg-color-row input[type="color"] {
-        background: transparent;
-        border: 0;
-        cursor: pointer;
-        height: 2.6em;
-        padding: 0;
-        width: 3.2em;
-      }
-
-      /* emby-input injects an empty label that would push the hex field onto its own narrow row */
-      .sg-color-row .inputLabel {
-        display: none;
-      }
-
-      .sg-range-row {
-        align-items: center;
-        display: grid;
-        gap: 0.85em;
-        grid-template-columns: 1fr 4.5em;
-      }
-
-      .sg-range-row input[type="range"] {
-        width: 100%;
-      }
-
-      .sg-range-value {
-        font-variant-numeric: tabular-nums;
-        opacity: 0.78;
-        text-align: right;
-      }
-
-      .sg-preview {
-        --sg-preview-bg: #05080d;
-        --sg-preview-text: #ffffff;
-        --sg-preview-primary: #00a4dc;
-        --sg-preview-primary-text: #ffffff;
-        --sg-preview-secondary: #2b3038;
-        --sg-preview-secondary-text: #ffffff;
-        --sg-preview-dim: 0.62;
-        --sg-preview-blur: 10px;
-        --sg-preview-panel: 0.72;
-        background: var(--sg-preview-bg);
-        border: 1px solid rgba(255,255,255,0.1);
-        border-radius: 8px;
-        color: var(--sg-preview-text);
-        display: grid;
-        min-height: 270px;
-        overflow: hidden;
-        place-items: center;
-        position: relative;
-      }
-
-      .sg-preview-bg,
-      .sg-preview-dim {
-        inset: 0;
-        position: absolute;
-      }
-
-      .sg-preview-bg {
-        background-position: center;
-        background-repeat: no-repeat;
-        background-size: cover;
-        filter: blur(var(--sg-preview-blur));
-        inset: -24px;
-        opacity: 0;
-        transform: scale(1.04);
-      }
-
-      .sg-preview.has-image .sg-preview-bg {
-        opacity: 1;
-      }
-
-      .sg-preview-dim {
-        background: rgba(0,0,0,var(--sg-preview-dim));
-        opacity: 0;
-      }
-
-      .sg-preview.has-image .sg-preview-dim {
-        opacity: 1;
-      }
-
-      .sg-preview-panel {
-        background: rgba(10,14,22,var(--sg-preview-panel));
-        border: 1px solid rgba(255,255,255,0.16);
-        border-radius: 8px;
-        box-shadow: 0 18px 54px rgba(0,0,0,0.38);
-        margin: 1em;
-        max-width: 30em;
-        padding: 1.5em;
-        position: relative;
-        text-align: center;
-        width: min(82%, 30em);
-      }
-
-      .sg-preview-title {
-        font-size: 0.95em;
-        margin-bottom: 0.8em;
-        opacity: 0.76;
-      }
-
-      .sg-preview-message {
-        font-size: clamp(1.65em, 4vw, 2.7em);
-        font-weight: 700;
-        line-height: 1.08;
-        margin-bottom: 0.9em;
-      }
-
-      .sg-preview-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0.7em;
-        justify-content: center;
-      }
-
-      .sg-preview-actions button {
-        border: 0;
-        border-radius: 6px;
-        cursor: default;
-        font: inherit;
-        font-weight: 600;
-        padding: 0.75em 1em;
-      }
-
-      .sg-preview-primary {
-        background: var(--sg-preview-primary);
-        color: var(--sg-preview-primary-text);
-      }
-
-      .sg-preview-secondary {
-        background: var(--sg-preview-secondary);
-        color: var(--sg-preview-secondary-text);
-      }
+      .sg-section { font-size: 1.05em; font-weight: 600; margin: 1.6em 0 0.65em; }
     </style>
     <div data-role="content">
-      <div class="content-primary">
+      <div class="content-primary sg-page">
 
         <div class="sg-header">
-          <img class="sg-logo" src="configurationpage?name=sleepguardlogo.png" alt="SleepGuard logo" width="72">
-          <h2 class="sectionTitle sg-title" data-i18n="title">SleepGuard</h2>
+          <img class="sg-logo" src="configurationpage?name=sleepguardlogo.png" alt="" width="52" height="52">
+          <h2 class="sectionTitle sg-title">SleepGuard</h2>
         </div>
 
-        <form id="SleepGuardConfigForm">
-          <div class="sg-tabs" id="sg-tabs" role="tablist" aria-label="SleepGuard">
-            <button type="button" class="sg-tab-btn active" role="tab" id="sg-tab-main" aria-controls="tab-main" aria-selected="true" data-tab="main" data-i18n="tabMain">Main</button>
+        <form id="SleepGuardConfigForm" novalidate>
+          <div class="sg-tabs" role="tablist" aria-label="SleepGuard">
+            <button type="button" class="sg-tab-btn active" role="tab" id="sg-tab-main" aria-controls="tab-main" aria-selected="true" data-tab="main" data-i18n="tabMain">General</button>
             <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-appearance" aria-controls="tab-appearance" aria-selected="false" data-tab="appearance" data-i18n="tabAppearance">Appearance</button>
-            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-advanced" aria-controls="tab-advanced" aria-selected="false" data-tab="advanced" data-i18n="tabAdvanced">Advanced</button>
-            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-test" aria-controls="tab-test" aria-selected="false" data-tab="test" data-i18n="tabTest">Test Mode</button>
+            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-advanced" aria-controls="tab-advanced" aria-selected="false" data-tab="advanced" data-i18n="tabAdvanced">Schedule and users</button>
+            <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-test" aria-controls="tab-test" aria-selected="false" data-tab="test" data-i18n="tabTest">Test mode</button>
             <button type="button" class="sg-tab-btn" role="tab" id="sg-tab-about" aria-controls="tab-about" aria-selected="false" data-tab="about" data-i18n="tabAbout">About</button>
           </div>
 
           <div id="tab-main" class="sg-tab-panel active" role="tabpanel" aria-labelledby="sg-tab-main">
-            <p class="sg-section" data-i18n="sectionBasics">Basics</p>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="SleepGuardEnabled">
-              <span data-i18n="enabled">Enabled</span>
-            </label>
-
-            <div class="selectContainer">
-              <label class="selectLabel" for="SleepGuardAction" data-i18n="action">Action</label>
-              <select is="emby-select" id="SleepGuardAction" class="emby-select-withcolor">
-                <option value="Pause" data-i18n="actionPause">Pause</option>
-                <option value="Stop" data-i18n="actionStop">Stop</option>
-              </select>
-              <div class="fieldDescription" data-i18n="actionDescription">Pause is gentler. Stop closes the active playback session.</div>
-            </div>
-
-            <p class="sg-section" data-i18n="sectionLimits">Limits</p>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="MaxContinuousMinutes" data-i18n="maxContinuousMinutes">Continuous minutes</label>
-              <input is="emby-input" type="number" min="0" id="MaxContinuousMinutes">
-              <div class="fieldDescription" data-i18n="maxContinuousDescription">Pause or stop after this many minutes of uninterrupted playback. Use 0 to disable.</div>
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="MaxAutoplayEpisodes" data-i18n="maxAutoplayEpisodes">Autoplay episodes</label>
-              <input is="emby-input" type="number" min="0" id="MaxAutoplayEpisodes">
-              <div class="fieldDescription" data-i18n="maxAutoplayDescription">Pause or stop after this many same-series episodes. Use 0 to disable.</div>
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="PromptGraceSeconds" data-i18n="promptGraceSeconds">Grace period seconds</label>
-              <input is="emby-input" type="number" min="0" id="PromptGraceSeconds">
-              <div class="fieldDescription" data-i18n="promptGraceDescription">Delay after the prompt before SleepGuard sends pause or stop.</div>
-            </div>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="SendPrompt">
-              <span data-i18n="sendPrompt">Send Jellyfin prompt before acting</span>
-            </label>
-
-            <p class="sg-section" data-i18n="sectionOverlaySetup">Overlay Setup</p>
-            <p class="sg-note" data-i18n="overlaySetupDescription">Install a JavaScript Injector plugin, add a script named SleepGuard, paste this code, enable it, save, then refresh Jellyfin Web.</p>
-
-            <div class="sg-snippet">
-              <textarea id="InjectorSnippet" aria-label="SleepGuard script" readonly spellcheck="false"></textarea>
-              <div class="sg-copy-row">
-                <button type="button" class="sg-copy-btn" id="CopyInjectorSnippet" data-i18n="copySnippet">Copy script</button>
+            <section class="sg-card sg-status">
+              <div>
+                <label for="SleepGuardEnabled" data-i18n="enabled">SleepGuard is active</label>
+                <p id="Summary" aria-live="polite"></p>
               </div>
-            </div>
+              <input class="sg-switch" type="checkbox" role="switch" id="SleepGuardEnabled">
+            </section>
+            <section class="sg-card">
+              <h3 data-i18n="sectionLimits">Limits</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="MaxContinuousMinutes" data-i18n="maxContinuousMinutes">Continuous playback</label><span class="sg-hint" id="MaxContinuousMinutesHint" data-i18n="zeroDisables">0 turns this limit off.</span></div>
+                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxContinuousMinutes" aria-describedby="MaxContinuousMinutesHint"><span data-i18n="unitMinutes">minutes</span></div>
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="MaxAutoplayEpisodes" data-i18n="maxAutoplayEpisodes">Episodes of the same series in a row</label><span class="sg-hint" id="MaxAutoplayEpisodesHint" data-i18n="zeroDisables">0 turns this limit off.</span></div>
+                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxAutoplayEpisodes" aria-describedby="MaxAutoplayEpisodesHint"><span data-i18n="unitEpisodes">episodes</span></div>
+              </div>
+            </section>
+            <section class="sg-card">
+              <h3 data-i18n="sectionAction">When a limit is reached</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><span class="sg-label" id="ActionLabel" data-i18n="action">Action</span><span class="sg-hint" data-i18n="actionDescription">Pause keeps the player open. Stop closes it.</span></div>
+                <div class="sg-segments" role="radiogroup" aria-labelledby="ActionLabel"><label><input type="radio" name="SleepGuardAction" value="Pause"><span data-i18n="actionPause">Pause</span></label><label><input type="radio" name="SleepGuardAction" value="Stop"><span data-i18n="actionStop">Stop</span></label></div>
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="SendPrompt" data-i18n="sendPrompt">Ask before acting</label><span class="sg-hint" id="SendPromptHint" data-i18n="sendPromptDescription">Shows a message on the device that is playing.</span></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="SendPrompt" aria-describedby="SendPromptHint">
+              </div>
+              <div class="sg-row" data-needs="SendPrompt">
+                <div class="sg-row-text"><label for="PromptGraceSeconds" data-i18n="promptGraceSeconds">Time to answer</label><span class="sg-hint" id="PromptGraceSecondsHint" data-i18n="promptGraceDescription">SleepGuard acts when nobody answers in time.</span></div>
+                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="PromptGraceSeconds" aria-describedby="PromptGraceSecondsHint"><span data-i18n="unitSeconds">seconds</span></div>
+              </div>
+              <div class="sg-row" data-needs="SendPrompt">
+                <div class="sg-row-text"><label for="OverlayEnabled" data-i18n="overlayEnabled">Full-screen prompt in Jellyfin Web</label><span class="sg-hint" id="OverlayEnabledHint" data-i18n="overlayEnabledDescription">Loads by itself. Refresh open Jellyfin tabs after a change. An old JavaScript Injector script for SleepGuard can be deleted.</span></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="OverlayEnabled" aria-describedby="OverlayEnabledHint">
+              </div>
+            </section>
           </div>
 
           <div id="tab-appearance" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-appearance">
-            <p class="sg-section" data-i18n="sectionAppearanceTheme">Theme</p>
-
-            <div class="sg-preview" id="OverlayPreview">
-              <div class="sg-preview-bg" id="OverlayPreviewBg"></div>
-              <div class="sg-preview-dim"></div>
-              <div class="sg-preview-panel">
-                <div class="sg-preview-title" id="OverlayPreviewTitle">SleepGuard</div>
-                <div class="sg-preview-message" id="OverlayPreviewMessage">Are you still watching?</div>
-                <div class="sg-preview-actions">
-                  <button type="button" class="sg-preview-primary" data-i18n="previewContinue">Continue watching</button>
-                  <button type="button" class="sg-preview-secondary" data-i18n="previewDismiss">Stay paused</button>
+            <div class="sg-look">
+              <div class="sg-look-preview">
+                <div class="sg-preview" id="OverlayPreview" aria-hidden="true">
+                  <div class="sg-preview-bg" id="OverlayPreviewBg"></div>
+                  <div class="sg-preview-dim"></div>
+                  <div class="sg-preview-panel">
+                    <div class="sg-preview-title" id="OverlayPreviewTitle"></div>
+                    <div class="sg-preview-message" id="OverlayPreviewMessage"></div>
+                    <div class="sg-preview-actions">
+                      <span class="sg-preview-primary" data-i18n="previewContinue">Continue watching</span>
+                      <span class="sg-preview-secondary" data-i18n="previewDismiss">Stay paused</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-
-            <p class="sg-section" data-i18n="sectionArtworkBackground">Artwork Background</p>
-
-            <div class="sg-appearance-grid">
-              <div class="selectContainer">
-                <label class="selectLabel" for="OverlayBackgroundMode" data-i18n="overlayBackgroundMode">Background</label>
-                <select is="emby-select" id="OverlayBackgroundMode" class="emby-select-withcolor">
-                  <option value="NowPlayingArtwork" data-i18n="backgroundNowPlaying">Now playing artwork</option>
-                  <option value="Solid" data-i18n="backgroundSolid">Solid color</option>
-                  <option value="CustomUrl" data-i18n="backgroundCustomUrl">Custom image URL</option>
-                </select>
+              <div class="sg-look-controls">
+            <section class="sg-card">
+              <h3 data-i18n="sectionLanguage">Text</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="SleepGuardLanguage" data-i18n="languageLabel">Language</label></div>
+                <select class="sg-field" id="SleepGuardLanguage"><option value="en" data-i18n="languageEnglish">English</option><option value="it" data-i18n="languageItalian">Italiano</option></select>
               </div>
-
-              <div class="selectContainer">
-                <label class="selectLabel" for="OverlayArtworkPreference" data-i18n="overlayArtworkPreference">Artwork preference</label>
-                <select is="emby-select" id="OverlayArtworkPreference" class="emby-select-withcolor">
-                  <option value="SeriesBackdrop" data-i18n="artworkSeriesBackdrop">Series backdrop first</option>
-                  <option value="ItemBackdrop" data-i18n="artworkItemBackdrop">Item backdrop first</option>
-                  <option value="PrimaryImage" data-i18n="artworkPrimaryImage">Primary image first</option>
-                </select>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="PromptHeader" data-i18n="promptHeader">Title</label></div>
+                <input class="sg-field" type="text" id="PromptHeader">
               </div>
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="OverlayCustomBackgroundUrl" data-i18n="overlayCustomBackgroundUrl">Custom background URL</label>
-              <input is="emby-input" type="text" id="OverlayCustomBackgroundUrl">
-              <div class="fieldDescription" data-i18n="overlayCustomBackgroundUrlDescription">Use an http(s) URL or a server-relative path that starts with /.</div>
-            </div>
-
-            <div class="sg-appearance-grid">
-              <div class="inputContainer">
-                <label class="inputLabel inputLabelUnfocused" for="OverlayBackgroundDimPercent" data-i18n="overlayBackgroundDimPercent">Artwork dim</label>
-                <div class="sg-range-row">
-                  <input type="range" min="0" max="95" id="OverlayBackgroundDimPercent">
-                  <span class="sg-range-value" id="OverlayBackgroundDimPercentValue">62%</span>
-                </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="PromptMessage" data-i18n="promptMessage">Message</label></div>
+                <input class="sg-field" type="text" id="PromptMessage">
               </div>
-
-              <div class="inputContainer">
-                <label class="inputLabel inputLabelUnfocused" for="OverlayArtworkBlurPixels" data-i18n="overlayArtworkBlurPixels">Artwork blur</label>
-                <div class="sg-range-row">
-                  <input type="range" min="0" max="40" id="OverlayArtworkBlurPixels">
-                  <span class="sg-range-value" id="OverlayArtworkBlurPixelsValue">10px</span>
-                </div>
+            </section>
+            <section class="sg-card">
+              <h3 data-i18n="sectionArtworkBackground">Background</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlayBackgroundMode" data-i18n="overlayBackgroundMode">Show</label></div>
+                <select class="sg-field" id="OverlayBackgroundMode"><option value="NowPlayingArtwork" data-i18n="backgroundNowPlaying">Artwork of what is playing</option><option value="Solid" data-i18n="backgroundSolid">Solid color</option><option value="CustomUrl" data-i18n="backgroundCustomUrl">Custom image</option></select>
               </div>
-
-              <div class="inputContainer">
-                <label class="inputLabel inputLabelUnfocused" for="OverlayPanelOpacityPercent" data-i18n="overlayPanelOpacityPercent">Panel opacity</label>
-                <div class="sg-range-row">
-                  <input type="range" min="0" max="100" id="OverlayPanelOpacityPercent">
-                  <span class="sg-range-value" id="OverlayPanelOpacityPercentValue">72%</span>
-                </div>
+              <div class="sg-row" data-mode="NowPlayingArtwork">
+                <div class="sg-row-text"><label for="OverlayArtworkPreference" data-i18n="overlayArtworkPreference">Preferred artwork</label></div>
+                <select class="sg-field" id="OverlayArtworkPreference"><option value="SeriesBackdrop" data-i18n="artworkSeriesBackdrop">Series backdrop</option><option value="ItemBackdrop" data-i18n="artworkItemBackdrop">Item backdrop</option><option value="PrimaryImage" data-i18n="artworkPrimaryImage">Primary image</option></select>
               </div>
-            </div>
-
-            <p class="sg-section" data-i18n="sectionOverlayColors">Colors</p>
-
-            <div class="sg-appearance-grid">
-              <div class="sg-color-field">
-                <label for="OverlayBackgroundColor" data-i18n="overlayBackgroundColor">Fallback background</label>
-                <div class="sg-color-row">
-                  <input type="color" id="OverlayBackgroundColor">
-                  <input is="emby-input" type="text" id="OverlayBackgroundColorText" aria-label="Fallback background color">
-                </div>
+              <div class="sg-row" data-mode="CustomUrl">
+                <div class="sg-row-text"><label for="OverlayCustomBackgroundUrl" data-i18n="overlayCustomBackgroundUrl">Image address</label><span class="sg-hint" id="OverlayCustomBackgroundUrlHint" data-i18n="overlayCustomBackgroundUrlDescription">An http(s) address, or a path on this server that starts with /.</span></div>
+                <input class="sg-field" type="text" id="OverlayCustomBackgroundUrl" aria-describedby="OverlayCustomBackgroundUrlHint">
               </div>
-
-              <div class="sg-color-field">
-                <label for="OverlayTextColor" data-i18n="overlayTextColor">Text</label>
-                <div class="sg-color-row">
-                  <input type="color" id="OverlayTextColor">
-                  <input is="emby-input" type="text" id="OverlayTextColorText" aria-label="Text color">
-                </div>
+              <div class="sg-row" data-mode="NowPlayingArtwork CustomUrl">
+                <div class="sg-row-text"><label for="OverlayBackgroundDimPercent" data-i18n="overlayBackgroundDimPercent">Darken</label></div>
+                <div class="sg-range"><input type="range" min="0" max="95" id="OverlayBackgroundDimPercent"><span id="OverlayBackgroundDimPercentValue"></span></div>
               </div>
-
-              <div class="sg-color-field">
-                <label for="OverlayPrimaryButtonColor" data-i18n="overlayPrimaryButtonColor">Continue button</label>
-                <div class="sg-color-row">
-                  <input type="color" id="OverlayPrimaryButtonColor">
-                  <input is="emby-input" type="text" id="OverlayPrimaryButtonColorText" aria-label="Continue button color">
-                </div>
+              <div class="sg-row" data-mode="NowPlayingArtwork CustomUrl">
+                <div class="sg-row-text"><label for="OverlayArtworkBlurPixels" data-i18n="overlayArtworkBlurPixels">Blur</label></div>
+                <div class="sg-range"><input type="range" min="0" max="40" id="OverlayArtworkBlurPixels"><span id="OverlayArtworkBlurPixelsValue"></span></div>
               </div>
-
-              <div class="sg-color-field">
-                <label for="OverlayPrimaryButtonTextColor" data-i18n="overlayPrimaryButtonTextColor">Continue text</label>
-                <div class="sg-color-row">
-                  <input type="color" id="OverlayPrimaryButtonTextColor">
-                  <input is="emby-input" type="text" id="OverlayPrimaryButtonTextColorText" aria-label="Continue text color">
-                </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlayPanelOpacityPercent" data-i18n="overlayPanelOpacityPercent">Panel opacity</label></div>
+                <div class="sg-range"><input type="range" min="0" max="100" id="OverlayPanelOpacityPercent"><span id="OverlayPanelOpacityPercentValue"></span></div>
               </div>
-
-              <div class="sg-color-field">
-                <label for="OverlaySecondaryButtonColor" data-i18n="overlaySecondaryButtonColor">Dismiss button</label>
-                <div class="sg-color-row">
-                  <input type="color" id="OverlaySecondaryButtonColor">
-                  <input is="emby-input" type="text" id="OverlaySecondaryButtonColorText" aria-label="Dismiss button color">
-                </div>
+            </section>
+            <section class="sg-card">
+              <h3 data-i18n="sectionOverlayColors">Colors</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlayBackgroundColor" data-i18n="overlayBackgroundColor">Background without an image</label></div>
+                <div class="sg-color"><input type="color" id="OverlayBackgroundColor"><input class="sg-field" type="text" maxlength="7" spellcheck="false" id="OverlayBackgroundColorText" aria-label="Background without an image"></div>
               </div>
-
-              <div class="sg-color-field">
-                <label for="OverlaySecondaryButtonTextColor" data-i18n="overlaySecondaryButtonTextColor">Dismiss text</label>
-                <div class="sg-color-row">
-                  <input type="color" id="OverlaySecondaryButtonTextColor">
-                  <input is="emby-input" type="text" id="OverlaySecondaryButtonTextColorText" aria-label="Dismiss text color">
-                </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlayTextColor" data-i18n="overlayTextColor">Text</label></div>
+                <div class="sg-color"><input type="color" id="OverlayTextColor"><input class="sg-field" type="text" maxlength="7" spellcheck="false" id="OverlayTextColorText" aria-label="Text"></div>
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlayPrimaryButtonColor" data-i18n="overlayPrimaryButtonColor">Continue button</label></div>
+                <div class="sg-color"><input type="color" id="OverlayPrimaryButtonColor"><input class="sg-field" type="text" maxlength="7" spellcheck="false" id="OverlayPrimaryButtonColorText" aria-label="Continue button"></div>
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlayPrimaryButtonTextColor" data-i18n="overlayPrimaryButtonTextColor">Continue button text</label></div>
+                <div class="sg-color"><input type="color" id="OverlayPrimaryButtonTextColor"><input class="sg-field" type="text" maxlength="7" spellcheck="false" id="OverlayPrimaryButtonTextColorText" aria-label="Continue button text"></div>
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlaySecondaryButtonColor" data-i18n="overlaySecondaryButtonColor">Stay paused button</label></div>
+                <div class="sg-color"><input type="color" id="OverlaySecondaryButtonColor"><input class="sg-field" type="text" maxlength="7" spellcheck="false" id="OverlaySecondaryButtonColorText" aria-label="Stay paused button"></div>
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OverlaySecondaryButtonTextColor" data-i18n="overlaySecondaryButtonTextColor">Stay paused button text</label></div>
+                <div class="sg-color"><input type="color" id="OverlaySecondaryButtonTextColor"><input class="sg-field" type="text" maxlength="7" spellcheck="false" id="OverlaySecondaryButtonTextColorText" aria-label="Stay paused button text"></div>
+              </div>
+            </section>
               </div>
             </div>
           </div>
 
           <div id="tab-advanced" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-advanced">
-            <p class="sg-section" data-i18n="sectionLanguage">Language and Prompt</p>
-
-            <div class="selectContainer">
-              <label class="selectLabel" for="SleepGuardLanguage" data-i18n="languageLabel">Language</label>
-              <select is="emby-select" id="SleepGuardLanguage" class="emby-select-withcolor">
-                <option value="en" data-i18n="languageEnglish">English</option>
-                <option value="it" data-i18n="languageItalian">Italiano</option>
-              </select>
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="PromptHeader" data-i18n="promptHeader">Prompt title</label>
-              <input is="emby-input" type="text" id="PromptHeader">
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="PromptMessage" data-i18n="promptMessage">Prompt message</label>
-              <input is="emby-input" type="text" id="PromptMessage">
-            </div>
-
-            <p class="sg-section" data-i18n="sectionTimeWindow">Time Window</p>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="OnlyWithinTimeWindow">
-              <span data-i18n="onlyWithinTimeWindow">Only run during a time window</span>
-            </label>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="TimeWindowStart" data-i18n="timeWindowStart">Window start</label>
-              <input is="emby-input" type="time" id="TimeWindowStart">
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="TimeWindowEnd" data-i18n="timeWindowEnd">Window end</label>
-              <input is="emby-input" type="time" id="TimeWindowEnd">
-            </div>
-
-            <p class="sg-section" data-i18n="sectionMediaTypes">Media Types</p>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="IncludeMovies">
-              <span data-i18n="includeMovies">Apply to movies</span>
-            </label>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="IncludeMusic">
-              <span data-i18n="includeMusic">Apply to music</span>
-            </label>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="IncludeLiveTv">
-              <span data-i18n="includeLiveTv">Apply to Live TV</span>
-            </label>
-
-            <p class="sg-section" data-i18n="sectionUserScope">Users</p>
-
-            <div class="selectContainer">
-              <label class="selectLabel" for="UserMode" data-i18n="userScope">User scope</label>
-              <select is="emby-select" id="UserMode" class="emby-select-withcolor">
-                <option value="AllUsers" data-i18n="userAll">All users</option>
-                <option value="Whitelist" data-i18n="userWhitelist">Only listed users</option>
-                <option value="Blacklist" data-i18n="userBlacklist">All except listed users</option>
-              </select>
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="UserIds" data-i18n="userIds">User IDs</label>
-              <input is="emby-input" type="text" id="UserIds">
-              <div class="fieldDescription" data-i18n="userIdsDescription">Comma-separated Jellyfin user IDs.</div>
-            </div>
+            <section class="sg-card">
+              <h3 data-i18n="sectionTimeWindow">Schedule</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="OnlyWithinTimeWindow" data-i18n="onlyWithinTimeWindow">Only at certain hours</label><span class="sg-hint" id="OnlyWithinTimeWindowHint" data-i18n="timeWindowDescription">Uses the time of the server. An end before the start runs past midnight.</span></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="OnlyWithinTimeWindow" aria-describedby="OnlyWithinTimeWindowHint">
+              </div>
+              <div class="sg-row" data-needs="OnlyWithinTimeWindow">
+                <div class="sg-times"><label for="TimeWindowStart" data-i18n="timeWindowStart">From</label><input class="sg-field" type="time" id="TimeWindowStart"><label for="TimeWindowEnd" data-i18n="timeWindowEnd">to</label><input class="sg-field" type="time" id="TimeWindowEnd"></div>
+              </div>
+            </section>
+            <section class="sg-card">
+              <h3 data-i18n="sectionMediaTypes">What counts besides TV episodes</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="IncludeMovies" data-i18n="includeMovies">Movies</label></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="IncludeMovies">
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="IncludeMusic" data-i18n="includeMusic">Music and music videos</label></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="IncludeMusic">
+              </div>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="IncludeLiveTv" data-i18n="includeLiveTv">Live TV</label></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="IncludeLiveTv">
+              </div>
+            </section>
+            <section class="sg-card">
+              <h3 data-i18n="sectionUserScope">Users</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><span class="sg-label" id="UserModeLabel" data-i18n="userScope">Applies to</span></div>
+                <div class="sg-segments" role="radiogroup" aria-labelledby="UserModeLabel"><label><input type="radio" name="UserMode" value="AllUsers"><span data-i18n="userAll">Everyone</span></label><label><input type="radio" name="UserMode" value="Whitelist"><span data-i18n="userWhitelist">Only selected users</span></label><label><input type="radio" name="UserMode" value="Blacklist"><span data-i18n="userBlacklist">Everyone except selected users</span></label></div>
+              </div>
+              <div class="sg-row" id="UserPicker">
+                <div class="sg-users sg-row-wide" id="UserList" role="group" aria-labelledby="UserModeLabel"></div>
+                <p class="sg-hint sg-row-wide" id="UserListError" data-i18n="userListError" hidden>The user list could not be loaded. Saved users stay as they are.</p>
+              </div>
+            </section>
           </div>
 
           <div id="tab-test" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-test">
-            <div class="sg-test-panel">
-              <label class="checkboxContainer">
-                <input is="emby-checkbox" type="checkbox" id="TestModeEnabled">
-                <span data-i18n="testModeEnabled">Enable test mode</span>
-              </label>
-              <div class="fieldDescription" data-i18n="testModeDescription">Use this for short local checks. Turn it off when you are done.</div>
-            </div>
-
-            <div class="inputContainer">
-              <label class="inputLabel inputLabelUnfocused" for="MaxContinuousSeconds" data-i18n="maxContinuousSeconds">Continuous seconds</label>
-              <input is="emby-input" type="number" min="0" id="MaxContinuousSeconds">
-              <div class="fieldDescription" data-i18n="maxContinuousSecondsDescription">Overrides continuous minutes while testing. Use 15 for a quick check, or 0 to disable.</div>
-            </div>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="DryRun">
-              <span data-i18n="dryRun">Dry run: log actions, do not send pause/stop</span>
-            </label>
-
-            <label class="checkboxContainer">
-              <input is="emby-checkbox" type="checkbox" id="LogRuleChecks">
-              <span data-i18n="logRuleChecks">Log rule checks</span>
-            </label>
-
-            <p class="sg-note" data-i18n="testModeLogHelp">During testing, watch the Jellyfin server log for rule-fired and dry-run lines. The browser shortcut and overlay test button were removed because they were unreliable.</p>
+            <section class="sg-card">
+              <h3 data-i18n="tabTest">Test mode</h3>
+              <div class="sg-row">
+                <div class="sg-row-text"><label for="TestModeEnabled" data-i18n="testModeEnabled">Use test mode</label><span class="sg-hint" id="TestModeEnabledHint" data-i18n="testModeDescription">For a quick check of your setup. Turn it off when you are done.</span></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="TestModeEnabled" aria-describedby="TestModeEnabledHint">
+              </div>
+              <div class="sg-row" data-needs="TestModeEnabled">
+                <div class="sg-row-text"><label for="MaxContinuousSeconds" data-i18n="maxContinuousSeconds">Continuous playback</label><span class="sg-hint" id="MaxContinuousSecondsHint" data-i18n="maxContinuousSecondsDescription">Replaces the limit in minutes. Try 15; 0 keeps the limit in minutes.</span></div>
+                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxContinuousSeconds" aria-describedby="MaxContinuousSecondsHint"><span data-i18n="unitSeconds">seconds</span></div>
+              </div>
+              <div class="sg-row" data-needs="TestModeEnabled">
+                <div class="sg-row-text"><label for="DryRun" data-i18n="dryRun">Dry run</label><span class="sg-hint" id="DryRunHint" data-i18n="dryRunDescription">Writes the action to the server log without pausing or stopping.</span></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="DryRun" aria-describedby="DryRunHint">
+              </div>
+              <div class="sg-row" data-needs="TestModeEnabled">
+                <div class="sg-row-text"><label for="LogRuleChecks" data-i18n="logRuleChecks">Log every check</label><span class="sg-hint" id="LogRuleChecksHint" data-i18n="logRuleChecksDescription">Adds a line to the server log each time a limit is checked.</span></div>
+                <input class="sg-switch" type="checkbox" role="switch" id="LogRuleChecks" aria-describedby="LogRuleChecksHint">
+              </div>
+            </section>
           </div>
 
           <div id="tab-about" class="sg-tab-panel" role="tabpanel" aria-labelledby="sg-tab-about">
@@ -628,10 +477,9 @@
             </ul>
           </div>
 
-          <div id="sg-save" style="margin-top:2em">
-            <button is="emby-button" type="submit" class="raised button-submit block">
-              <span data-i18n="save">Save</span>
-            </button>
+          <div class="sg-save" id="sg-save">
+            <span id="SaveState" aria-live="polite"></span>
+            <button type="submit" data-i18n="save" disabled>Save</button>
           </div>
         </form>
       </div>
@@ -644,70 +492,50 @@
         const pluginId = "7bb5959b-5a11-45da-b9db-52eed4456090";
         const page = document.querySelector("#SleepGuardConfigPage");
         const form = page.querySelector("#SleepGuardConfigForm");
-
-        const injectorSnippet = [
-          "(() => {",
-          "  const endpoint = \"SleepGuard/overlay.js\";",
-          "  const getOverlayUrl = () => {",
-          "    if (window.ApiClient && typeof window.ApiClient.getUrl === \"function\") {",
-          "      return window.ApiClient.getUrl(endpoint);",
-          "    }",
-          "",
-          "    const webIndex = window.location.pathname.toLowerCase().indexOf(\"/web\");",
-          "    const basePath = webIndex >= 0 ? window.location.pathname.slice(0, webIndex) : \"\";",
-          "    return window.location.origin + basePath + \"/\" + endpoint;",
-          "  };",
-          "",
-          "  if (document.querySelector('script[data-sleepguard-overlay=\"true\"]')) return;",
-          "",
-          "  const script = document.createElement(\"script\");",
-          "  script.dataset.sleepguardOverlay = \"true\";",
-          "  script.src = getOverlayUrl();",
-          "  script.defer = true;",
-          "  script.onerror = () => console.warn(\"[SleepGuard] Failed to load overlay script:\", script.src);",
-          "  document.head.appendChild(script);",
-          "})();"
-        ].join("\n");
+        const field = id => page.querySelector("#" + id);
 
         const promptDefaults = {
-          en: { header: "SleepGuard", message: "Are you still watching?" },
-          it: { header: "SleepGuard", message: "Stai ancora guardando?" }
+          en: { PromptHeader: "SleepGuard", PromptMessage: "Are you still watching?" },
+          it: { PromptHeader: "SleepGuard", PromptMessage: "Stai ancora guardando?" }
         };
 
-        const appearanceDefaults = {
-          OverlayBackgroundMode: "NowPlayingArtwork",
-          OverlayArtworkPreference: "SeriesBackdrop",
+        const switches = {
+          SleepGuardEnabled: "Enabled",
+          SendPrompt: "SendPrompt",
+          OverlayEnabled: "OverlayEnabled",
+          OnlyWithinTimeWindow: "OnlyWithinTimeWindow",
+          IncludeMovies: "IncludeMovies",
+          IncludeMusic: "IncludeMusic",
+          IncludeLiveTv: "IncludeLiveTv"
+        };
+
+        const numbers = {
+          MaxContinuousMinutes: 120,
+          MaxAutoplayEpisodes: 3,
+          PromptGraceSeconds: 30
+        };
+
+        const colors = {
           OverlayBackgroundColor: "#05080D",
           OverlayTextColor: "#FFFFFF",
           OverlayPrimaryButtonColor: "#00A4DC",
           OverlayPrimaryButtonTextColor: "#FFFFFF",
           OverlaySecondaryButtonColor: "#2B3038",
-          OverlaySecondaryButtonTextColor: "#FFFFFF",
-          OverlayBackgroundDimPercent: 62,
-          OverlayArtworkBlurPixels: 10,
-          OverlayPanelOpacityPercent: 72,
-          OverlayCustomBackgroundUrl: ""
+          OverlaySecondaryButtonTextColor: "#FFFFFF"
         };
 
-        const colorFieldIds = [
-          "OverlayBackgroundColor",
-          "OverlayTextColor",
-          "OverlayPrimaryButtonColor",
-          "OverlayPrimaryButtonTextColor",
-          "OverlaySecondaryButtonColor",
-          "OverlaySecondaryButtonTextColor"
-        ];
-
-        const rangeFields = [
-          { id: "OverlayBackgroundDimPercent", suffix: "%" },
-          { id: "OverlayArtworkBlurPixels", suffix: "px" },
-          { id: "OverlayPanelOpacityPercent", suffix: "%" }
-        ];
+        const ranges = {
+          OverlayBackgroundDimPercent: "%",
+          OverlayArtworkBlurPixels: "px",
+          OverlayPanelOpacityPercent: "%"
+        };
 
         const translations = {
           en: {
-            title: "SleepGuard",
-            tabMain: "Main",
+            tabMain: "General",
+            tabAppearance: "Appearance",
+            tabAdvanced: "Schedule and users",
+            tabTest: "Test mode",
             tabAbout: "About",
             aboutMadeBy: "Made by Andrea Piras (Pivi)",
             aboutSource: "Source code",
@@ -717,86 +545,98 @@
             aboutCreditJellyfin: "Server and plugin APIs",
             aboutCreditTypeScript: "Playback overlay",
             aboutCreditXunit: "Automated tests",
-            tabAppearance: "Appearance",
-            tabAdvanced: "Advanced",
-            tabTest: "Test Mode",
-            sectionBasics: "Basics",
-            enabled: "Enabled",
+            enabled: "SleepGuard is active",
+            summaryOff: "SleepGuard is off. Playback is never interrupted.",
+            summaryNoLimit: "No limit is set, so playback is never interrupted.",
+            summaryPause: "Pauses after {limits}{window}.",
+            summaryStop: "Stops after {limits}{window}.",
+            summaryOr: " or ",
+            summaryPlayback: "{time} of playback",
+            summaryEpisode: "1 episode",
+            summaryEpisodes: "{count} episodes in a row",
+            summaryWindow: ", between {from} and {to}",
+            summaryDryRun: "Dry run is on, so nothing is really paused or stopped.",
+            sectionLimits: "Limits",
+            maxContinuousMinutes: "Continuous playback",
+            maxAutoplayEpisodes: "Episodes of the same series in a row",
+            zeroDisables: "0 turns this limit off.",
+            unitMinutes: "minutes",
+            unitEpisodes: "episodes",
+            unitSeconds: "seconds",
+            sectionAction: "When a limit is reached",
             action: "Action",
             actionPause: "Pause",
             actionStop: "Stop",
-            actionDescription: "Pause is gentler. Stop closes the active playback session.",
-            sectionLimits: "Limits",
-            maxContinuousMinutes: "Continuous minutes",
-            maxContinuousDescription: "Pause or stop after this many minutes of uninterrupted playback. Use 0 to disable.",
-            maxAutoplayEpisodes: "Autoplay episodes",
-            maxAutoplayDescription: "Pause or stop after this many same-series episodes. Use 0 to disable.",
-            promptGraceSeconds: "Grace period seconds",
-            promptGraceDescription: "Delay after the prompt before SleepGuard sends pause or stop.",
-            sendPrompt: "Send Jellyfin prompt before acting",
-            sectionOverlaySetup: "Overlay Setup",
-            overlaySetupDescription: "Install a JavaScript Injector plugin, add a script named SleepGuard, paste this code, enable it, save, then refresh Jellyfin Web.",
-            copySnippet: "Copy script",
-            copied: "Copied",
-            sectionAppearanceTheme: "Theme",
-            sectionArtworkBackground: "Artwork Background",
-            sectionOverlayColors: "Colors",
-            previewContinue: "Continue watching",
-            previewDismiss: "Stay paused",
-            overlayBackgroundMode: "Background",
-            backgroundNowPlaying: "Now playing artwork",
-            backgroundSolid: "Solid color",
-            backgroundCustomUrl: "Custom image URL",
-            overlayArtworkPreference: "Artwork preference",
-            artworkSeriesBackdrop: "Series backdrop first",
-            artworkItemBackdrop: "Item backdrop first",
-            artworkPrimaryImage: "Primary image first",
-            overlayCustomBackgroundUrl: "Custom background URL",
-            overlayCustomBackgroundUrlDescription: "Use an http(s) URL or a server-relative path that starts with /.",
-            overlayBackgroundDimPercent: "Artwork dim",
-            overlayArtworkBlurPixels: "Artwork blur",
-            overlayPanelOpacityPercent: "Panel opacity",
-            overlayBackgroundColor: "Fallback background",
-            overlayTextColor: "Text",
-            overlayPrimaryButtonColor: "Continue button",
-            overlayPrimaryButtonTextColor: "Continue text",
-            overlaySecondaryButtonColor: "Dismiss button",
-            overlaySecondaryButtonTextColor: "Dismiss text",
-            sectionLanguage: "Language and Prompt",
+            actionDescription: "Pause keeps the player open. Stop closes it.",
+            sendPrompt: "Ask before acting",
+            sendPromptDescription: "Shows a message on the device that is playing.",
+            promptGraceSeconds: "Time to answer",
+            promptGraceDescription: "SleepGuard acts when nobody answers in time.",
+            overlayEnabled: "Full-screen prompt in Jellyfin Web",
+            overlayEnabledDescription: "Loads by itself. Refresh open Jellyfin tabs after a change. An old JavaScript Injector script for SleepGuard can be deleted.",
+            sectionLanguage: "Text",
             languageLabel: "Language",
             languageEnglish: "English",
             languageItalian: "Italiano",
-            promptHeader: "Prompt title",
-            promptMessage: "Prompt message",
-            sectionTimeWindow: "Time Window",
-            onlyWithinTimeWindow: "Only run during a time window",
-            timeWindowStart: "Window start",
-            timeWindowEnd: "Window end",
-            sectionMediaTypes: "Media Types",
-            includeMovies: "Apply to movies",
-            includeMusic: "Apply to music",
-            includeLiveTv: "Apply to Live TV",
+            promptHeader: "Title",
+            promptMessage: "Message",
+            previewContinue: "Continue watching",
+            previewDismiss: "Stay paused",
+            sectionArtworkBackground: "Background",
+            overlayBackgroundMode: "Show",
+            backgroundNowPlaying: "Artwork of what is playing",
+            backgroundSolid: "Solid color",
+            backgroundCustomUrl: "Custom image",
+            overlayArtworkPreference: "Preferred artwork",
+            artworkSeriesBackdrop: "Series backdrop",
+            artworkItemBackdrop: "Item backdrop",
+            artworkPrimaryImage: "Primary image",
+            overlayCustomBackgroundUrl: "Image address",
+            overlayCustomBackgroundUrlDescription: "An http(s) address, or a path on this server that starts with /.",
+            overlayBackgroundDimPercent: "Darken",
+            overlayArtworkBlurPixels: "Blur",
+            overlayPanelOpacityPercent: "Panel opacity",
+            sectionOverlayColors: "Colors",
+            overlayBackgroundColor: "Background without an image",
+            overlayTextColor: "Text",
+            overlayPrimaryButtonColor: "Continue button",
+            overlayPrimaryButtonTextColor: "Continue button text",
+            overlaySecondaryButtonColor: "Stay paused button",
+            overlaySecondaryButtonTextColor: "Stay paused button text",
+            sectionTimeWindow: "Schedule",
+            onlyWithinTimeWindow: "Only at certain hours",
+            timeWindowDescription: "Uses the time of the server. An end before the start runs past midnight.",
+            timeWindowStart: "From",
+            timeWindowEnd: "to",
+            sectionMediaTypes: "What counts besides TV episodes",
+            includeMovies: "Movies",
+            includeMusic: "Music and music videos",
+            includeLiveTv: "Live TV",
             sectionUserScope: "Users",
-            userScope: "User scope",
-            userAll: "All users",
-            userWhitelist: "Only listed users",
-            userBlacklist: "All except listed users",
-            userIds: "User IDs",
-            userIdsDescription: "Comma-separated Jellyfin user IDs.",
-            testModeEnabled: "Enable test mode",
-            testModeDescription: "Use this for short local checks. Turn it off when you are done.",
-            maxContinuousSeconds: "Continuous seconds",
-            maxContinuousSecondsDescription: "Overrides continuous minutes while testing. Use 15 for a quick check, or 0 to disable.",
-            dryRun: "Dry run: log actions, do not send pause/stop",
-            logRuleChecks: "Log rule checks",
-            testModeLogHelp: "During testing, watch the Jellyfin server log for rule-fired and dry-run lines. The browser shortcut and overlay test button were removed because they were unreliable.",
+            userScope: "Applies to",
+            userAll: "Everyone",
+            userWhitelist: "Only selected users",
+            userBlacklist: "Everyone except selected users",
+            userListError: "The user list could not be loaded. Saved users stay as they are.",
+            testModeEnabled: "Use test mode",
+            testModeDescription: "For a quick check of your setup. Turn it off when you are done.",
+            maxContinuousSeconds: "Continuous playback",
+            maxContinuousSecondsDescription: "Replaces the limit in minutes. Try 15; 0 keeps the limit in minutes.",
+            dryRun: "Dry run",
+            dryRunDescription: "Writes the action to the server log without pausing or stopping.",
+            logRuleChecks: "Log every check",
+            logRuleChecksDescription: "Adds a line to the server log each time a limit is checked.",
             save: "Save",
+            saved: "All changes are saved",
+            unsaved: "You have unsaved changes",
             loadError: "SleepGuard could not load its configuration. Restart Jellyfin and refresh the browser cache.",
             saveError: "SleepGuard could not save its configuration. Check the Jellyfin log for details."
           },
           it: {
-            title: "SleepGuard",
-            tabMain: "Principale",
+            tabMain: "Generale",
+            tabAppearance: "Aspetto",
+            tabAdvanced: "Orari e utenti",
+            tabTest: "Modalità test",
             tabAbout: "Informazioni",
             aboutMadeBy: "Creato da Andrea Piras (Pivi)",
             aboutSource: "Codice sorgente",
@@ -806,126 +646,124 @@
             aboutCreditJellyfin: "API del server e dei plugin",
             aboutCreditTypeScript: "Overlay di riproduzione",
             aboutCreditXunit: "Test automatici",
-            tabAppearance: "Aspetto",
-            tabAdvanced: "Avanzate",
-            tabTest: "Modalita test",
-            sectionBasics: "Base",
-            enabled: "Abilitato",
+            enabled: "SleepGuard è attivo",
+            summaryOff: "SleepGuard è spento. La riproduzione non viene mai interrotta.",
+            summaryNoLimit: "Nessun limite impostato: la riproduzione non viene mai interrotta.",
+            summaryPause: "Mette in pausa dopo {limits}{window}.",
+            summaryStop: "Ferma dopo {limits}{window}.",
+            summaryOr: " o ",
+            summaryPlayback: "{time} di riproduzione",
+            summaryEpisode: "1 episodio",
+            summaryEpisodes: "{count} episodi di fila",
+            summaryWindow: ", tra le {from} e le {to}",
+            summaryDryRun: "La simulazione è attiva: non viene messo in pausa o fermato nulla.",
+            sectionLimits: "Limiti",
+            maxContinuousMinutes: "Riproduzione continua",
+            maxAutoplayEpisodes: "Episodi della stessa serie di fila",
+            zeroDisables: "Con 0 il limite è disattivato.",
+            unitMinutes: "minuti",
+            unitEpisodes: "episodi",
+            unitSeconds: "secondi",
+            sectionAction: "Quando si raggiunge un limite",
             action: "Azione",
             actionPause: "Pausa",
             actionStop: "Ferma",
-            actionDescription: "Pausa e piu delicata. Ferma chiude la sessione di riproduzione attiva.",
-            sectionLimits: "Limiti",
-            maxContinuousMinutes: "Minuti continui",
-            maxContinuousDescription: "Mette in pausa o ferma dopo questi minuti di riproduzione continua. Usa 0 per disattivare.",
-            maxAutoplayEpisodes: "Episodi autoplay",
-            maxAutoplayDescription: "Mette in pausa o ferma dopo questi episodi consecutivi della stessa serie. Usa 0 per disattivare.",
-            promptGraceSeconds: "Secondi di attesa",
-            promptGraceDescription: "Attesa dopo il messaggio prima che SleepGuard invii pausa o stop.",
-            sendPrompt: "Invia messaggio Jellyfin prima dell'azione",
-            sectionOverlaySetup: "Configurazione overlay",
-            overlaySetupDescription: "Installa un plugin JavaScript Injector, aggiungi uno script chiamato SleepGuard, incolla questo codice, abilitalo, salva e aggiorna Jellyfin Web.",
-            copySnippet: "Copia script",
-            copied: "Copiato",
-            sectionAppearanceTheme: "Tema",
-            sectionArtworkBackground: "Sfondo artwork",
-            sectionOverlayColors: "Colori",
-            previewContinue: "Continua la riproduzione",
-            previewDismiss: "Resta in pausa",
-            overlayBackgroundMode: "Sfondo",
-            backgroundNowPlaying: "Artwork in riproduzione",
-            backgroundSolid: "Colore pieno",
-            backgroundCustomUrl: "URL immagine personalizzata",
-            overlayArtworkPreference: "Preferenza artwork",
-            artworkSeriesBackdrop: "Prima sfondo serie",
-            artworkItemBackdrop: "Prima sfondo elemento",
-            artworkPrimaryImage: "Prima immagine primaria",
-            overlayCustomBackgroundUrl: "URL sfondo personalizzato",
-            overlayCustomBackgroundUrlDescription: "Usa un URL http(s) o un percorso relativo al server che inizia con /.",
-            overlayBackgroundDimPercent: "Oscuramento artwork",
-            overlayArtworkBlurPixels: "Sfocatura artwork",
-            overlayPanelOpacityPercent: "Opacita pannello",
-            overlayBackgroundColor: "Sfondo fallback",
-            overlayTextColor: "Testo",
-            overlayPrimaryButtonColor: "Pulsante continua",
-            overlayPrimaryButtonTextColor: "Testo continua",
-            overlaySecondaryButtonColor: "Pulsante pausa",
-            overlaySecondaryButtonTextColor: "Testo pausa",
-            sectionLanguage: "Lingua e messaggio",
+            actionDescription: "Pausa lascia aperto il player. Ferma lo chiude.",
+            sendPrompt: "Chiedi prima di agire",
+            sendPromptDescription: "Mostra un messaggio sul dispositivo in riproduzione.",
+            promptGraceSeconds: "Tempo per rispondere",
+            promptGraceDescription: "SleepGuard agisce se nessuno risponde in tempo.",
+            overlayEnabled: "Messaggio a schermo intero in Jellyfin Web",
+            overlayEnabledDescription: "Si carica da solo. Dopo una modifica aggiorna le schede di Jellyfin aperte. Puoi eliminare il vecchio script di SleepGuard in JavaScript Injector.",
+            sectionLanguage: "Testo",
             languageLabel: "Lingua",
             languageEnglish: "English",
             languageItalian: "Italiano",
-            promptHeader: "Titolo messaggio",
-            promptMessage: "Testo messaggio",
-            sectionTimeWindow: "Finestra oraria",
-            onlyWithinTimeWindow: "Esegui solo in una finestra oraria",
-            timeWindowStart: "Inizio finestra",
-            timeWindowEnd: "Fine finestra",
-            sectionMediaTypes: "Tipi di media",
-            includeMovies: "Applica ai film",
-            includeMusic: "Applica alla musica",
-            includeLiveTv: "Applica alla TV in diretta",
+            promptHeader: "Titolo",
+            promptMessage: "Messaggio",
+            previewContinue: "Continua la riproduzione",
+            previewDismiss: "Resta in pausa",
+            sectionArtworkBackground: "Sfondo",
+            overlayBackgroundMode: "Mostra",
+            backgroundNowPlaying: "Immagine di ciò che è in riproduzione",
+            backgroundSolid: "Colore pieno",
+            backgroundCustomUrl: "Immagine personalizzata",
+            overlayArtworkPreference: "Immagine preferita",
+            artworkSeriesBackdrop: "Sfondo della serie",
+            artworkItemBackdrop: "Sfondo dell'elemento",
+            artworkPrimaryImage: "Immagine principale",
+            overlayCustomBackgroundUrl: "Indirizzo dell'immagine",
+            overlayCustomBackgroundUrlDescription: "Un indirizzo http(s) o un percorso di questo server che inizia con /.",
+            overlayBackgroundDimPercent: "Oscura",
+            overlayArtworkBlurPixels: "Sfoca",
+            overlayPanelOpacityPercent: "Opacità del pannello",
+            sectionOverlayColors: "Colori",
+            overlayBackgroundColor: "Sfondo senza immagine",
+            overlayTextColor: "Testo",
+            overlayPrimaryButtonColor: "Pulsante continua",
+            overlayPrimaryButtonTextColor: "Testo del pulsante continua",
+            overlaySecondaryButtonColor: "Pulsante resta in pausa",
+            overlaySecondaryButtonTextColor: "Testo del pulsante resta in pausa",
+            sectionTimeWindow: "Orari",
+            onlyWithinTimeWindow: "Solo in certe ore",
+            timeWindowDescription: "Usa l'ora del server. Se la fine precede l'inizio, l'orario supera la mezzanotte.",
+            timeWindowStart: "Dalle",
+            timeWindowEnd: "alle",
+            sectionMediaTypes: "Cosa conta oltre agli episodi TV",
+            includeMovies: "Film",
+            includeMusic: "Musica e video musicali",
+            includeLiveTv: "TV in diretta",
             sectionUserScope: "Utenti",
-            userScope: "Ambito utenti",
-            userAll: "Tutti gli utenti",
-            userWhitelist: "Solo utenti elencati",
-            userBlacklist: "Tutti tranne gli utenti elencati",
-            userIds: "ID utenti",
-            userIdsDescription: "ID utente Jellyfin separati da virgola.",
-            testModeEnabled: "Abilita modalita test",
-            testModeDescription: "Usala per controlli locali brevi. Spegnila quando hai finito.",
-            maxContinuousSeconds: "Secondi continui",
-            maxContinuousSecondsDescription: "Sostituisce i minuti continui durante i test. Usa 15 per un controllo rapido, oppure 0 per disattivare.",
-            dryRun: "Solo log: non inviare pausa/stop",
-            logRuleChecks: "Registra controllo regole",
-            testModeLogHelp: "Durante i test, guarda il log del server Jellyfin per le righe di regola attivata e dry-run. La scorciatoia browser e il pulsante di test overlay sono stati rimossi perche erano inaffidabili.",
+            userScope: "Si applica a",
+            userAll: "Tutti",
+            userWhitelist: "Solo utenti selezionati",
+            userBlacklist: "Tutti tranne gli utenti selezionati",
+            userListError: "Impossibile caricare gli utenti. Quelli salvati restano invariati.",
+            testModeEnabled: "Usa la modalità test",
+            testModeDescription: "Per una verifica rapida della configurazione. Disattivala quando hai finito.",
+            maxContinuousSeconds: "Riproduzione continua",
+            maxContinuousSecondsDescription: "Sostituisce il limite in minuti. Prova con 15; con 0 resta il limite in minuti.",
+            dryRun: "Simulazione",
+            dryRunDescription: "Scrive l'azione nel log del server senza mettere in pausa o fermare.",
+            logRuleChecks: "Registra ogni controllo",
+            logRuleChecksDescription: "Aggiunge una riga al log del server a ogni controllo dei limiti.",
             save: "Salva",
+            saved: "Tutte le modifiche sono salvate",
+            unsaved: "Ci sono modifiche non salvate",
             loadError: "SleepGuard non ha potuto caricare la configurazione. Riavvia Jellyfin e aggiorna la cache del browser.",
             saveError: "SleepGuard non ha potuto salvare la configurazione. Controlla il log di Jellyfin."
           }
         };
+
+        let savedForm = "";
+        let selectedUsers = new Set();
+        let libraryArtworkUrl = "";
 
         const normalizeLanguage = value => {
           const lang = String(value || "").toLowerCase().split("-")[0];
           return Object.prototype.hasOwnProperty.call(translations, lang) ? lang : "en";
         };
 
-        const getBrowserLanguage = () =>
-          normalizeLanguage((navigator.languages || [navigator.language])[0]);
+        const currentLang = () => normalizeLanguage(field("SleepGuardLanguage").value);
+        const text = key => translations[currentLang()][key];
+        const fill = (key, values) => text(key).replace(/\{(\w+)\}/g, (_, name) => values[name]);
 
-        const getText = (lang, key) =>
-          (translations[lang] && translations[lang][key]) || translations.en[key] || key;
+        const getRadio = name => form.elements[name].value;
+        const setRadio = (name, value) => { form.elements[name].value = value; };
 
-        const currentLang = () =>
-          normalizeLanguage(page.querySelector("#SleepGuardLanguage").value);
+        const isHexColor = value => /^#[0-9a-fA-F]{6}$/.test(String(value || ""));
+        const normalizeHexColor = (value, fallback) => isHexColor(value) ? value.toUpperCase() : fallback;
 
-        const applyLanguage = lang => {
-          const n = normalizeLanguage(lang);
-          page.querySelectorAll("[data-i18n]").forEach(el => {
-            el.textContent = getText(n, el.dataset.i18n);
-          });
-          document.title = getText(n, "title");
+        const setColor = (id, value) => {
+          const color = normalizeHexColor(value, colors[id]);
+          field(id).value = color;
+          field(id + "Text").value = color;
         };
 
-        const isDefaultPromptValue = (value, key) => {
-          const v = String(value || "").trim();
-          return !v || Object.values(promptDefaults).some(d => d[key] === v);
-        };
-
-        const isHexColor = value =>
-          /^#[0-9a-fA-F]{6}$/.test(String(value || ""));
-
-        const normalizeHexColor = (value, fallback) =>
-          isHexColor(value) ? String(value).toUpperCase() : fallback;
-
-        const clampNumber = (value, fallback, min, max) => {
-          const n = Number(value);
-          return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.round(n))) : fallback;
-        };
+        const readNumber = id => Math.max(0, Math.round(Number(field(id).value) || 0));
 
         const normalizeCustomUrl = value => {
           const url = String(value || "").trim();
-          if (!url) return "";
           if (url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")) return url;
           try {
             const parsed = new URL(url);
@@ -935,281 +773,246 @@
           }
         };
 
-        const setColorField = (id, value) => {
-          const color = normalizeHexColor(value, appearanceDefaults[id]);
-          page.querySelector("#" + id).value = color;
-          page.querySelector("#" + id + "Text").value = color;
+        // Users and settings may write the same ID with or without dashes.
+        const userKey = id => String(id).replace(/-/g, "").toLowerCase();
+
+        const readForm = () => {
+          const testMode = field("TestModeEnabled").checked;
+          const config = {
+            Language: currentLang(),
+            Action: getRadio("SleepGuardAction"),
+            PromptHeader: field("PromptHeader").value,
+            PromptMessage: field("PromptMessage").value,
+            OverlayBackgroundMode: field("OverlayBackgroundMode").value,
+            OverlayArtworkPreference: field("OverlayArtworkPreference").value,
+            OverlayCustomBackgroundUrl: normalizeCustomUrl(field("OverlayCustomBackgroundUrl").value),
+            TimeWindowStart: (field("TimeWindowStart").value || "00:00") + ":00",
+            TimeWindowEnd: (field("TimeWindowEnd").value || "00:00") + ":00",
+            UserMode: getRadio("UserMode"),
+            UserIds: [...selectedUsers].sort(),
+            MaxContinuousSeconds: testMode ? readNumber("MaxContinuousSeconds") : 0,
+            DryRun: testMode && field("DryRun").checked,
+            LogRuleChecks: testMode && field("LogRuleChecks").checked
+          };
+          Object.keys(switches).forEach(id => { config[switches[id]] = field(id).checked; });
+          Object.keys(numbers).forEach(id => { config[id] = readNumber(id); });
+          Object.keys(ranges).forEach(id => { config[id] = Number(field(id).value); });
+          Object.keys(colors).forEach(id => { config[id] = normalizeHexColor(field(id + "Text").value, colors[id]); });
+          return config;
         };
 
-        const getColorField = id => {
-          const text = page.querySelector("#" + id + "Text").value;
-          return normalizeHexColor(text, appearanceDefaults[id]);
+        const describe = config => {
+          if (!config.Enabled) return text("summaryOff");
+
+          const limits = [];
+          const seconds = config.MaxContinuousSeconds || config.MaxContinuousMinutes * 60;
+          if (seconds > 0) {
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor(seconds % 3600 / 60);
+            const time = [hours && hours + " h", minutes && minutes + " min", seconds % 60 && seconds % 60 + " s"];
+            limits.push(fill("summaryPlayback", { time: time.filter(Boolean).join(" ") }));
+          }
+          if (config.MaxAutoplayEpisodes === 1) limits.push(text("summaryEpisode"));
+          if (config.MaxAutoplayEpisodes > 1) limits.push(fill("summaryEpisodes", { count: config.MaxAutoplayEpisodes }));
+          if (!limits.length) return text("summaryNoLimit");
+
+          const summary = fill(config.Action === "Stop" ? "summaryStop" : "summaryPause", {
+            limits: limits.join(text("summaryOr")),
+            window: config.OnlyWithinTimeWindow
+              ? fill("summaryWindow", { from: config.TimeWindowStart.slice(0, 5), to: config.TimeWindowEnd.slice(0, 5) })
+              : ""
+          });
+          return config.DryRun ? summary + " " + text("summaryDryRun") : summary;
         };
 
-        const syncRangeValue = id => {
-          const field = page.querySelector("#" + id);
-          const meta = rangeFields.find(x => x.id === id);
-          page.querySelector("#" + id + "Value").textContent = field.value + (meta ? meta.suffix : "");
-        };
+        const updatePreview = config => {
+          const preview = field("OverlayPreview");
+          const styles = {
+            bg: config.OverlayBackgroundColor,
+            text: config.OverlayTextColor,
+            primary: config.OverlayPrimaryButtonColor,
+            "primary-text": config.OverlayPrimaryButtonTextColor,
+            secondary: config.OverlaySecondaryButtonColor,
+            "secondary-text": config.OverlaySecondaryButtonTextColor,
+            dim: config.OverlayBackgroundDimPercent / 100,
+            blur: config.OverlayArtworkBlurPixels / 2 + "px",
+            panel: config.OverlayPanelOpacityPercent / 100
+          };
+          Object.keys(styles).forEach(name => preview.style.setProperty("--sg-preview-" + name, styles[name]));
 
-        const cssUrl = value =>
-          String(value || "").replace(/\\/g, "\\\\").replace(/"/g, "%22");
-
-        const updateAppearancePreview = () => {
-          const preview = page.querySelector("#OverlayPreview");
-          const previewBg = page.querySelector("#OverlayPreviewBg");
-          const bgColor = getColorField("OverlayBackgroundColor");
-          const textColor = getColorField("OverlayTextColor");
-          const primaryColor = getColorField("OverlayPrimaryButtonColor");
-          const primaryTextColor = getColorField("OverlayPrimaryButtonTextColor");
-          const secondaryColor = getColorField("OverlaySecondaryButtonColor");
-          const secondaryTextColor = getColorField("OverlaySecondaryButtonTextColor");
-          const dim = clampNumber(page.querySelector("#OverlayBackgroundDimPercent").value, appearanceDefaults.OverlayBackgroundDimPercent, 0, 95);
-          const blur = clampNumber(page.querySelector("#OverlayArtworkBlurPixels").value, appearanceDefaults.OverlayArtworkBlurPixels, 0, 40);
-          const panel = clampNumber(page.querySelector("#OverlayPanelOpacityPercent").value, appearanceDefaults.OverlayPanelOpacityPercent, 0, 100);
-          const mode = page.querySelector("#OverlayBackgroundMode").value;
-          const customUrl = normalizeCustomUrl(page.querySelector("#OverlayCustomBackgroundUrl").value);
-
-          preview.style.setProperty("--sg-preview-bg", bgColor);
-          preview.style.setProperty("--sg-preview-text", textColor);
-          preview.style.setProperty("--sg-preview-primary", primaryColor);
-          preview.style.setProperty("--sg-preview-primary-text", primaryTextColor);
-          preview.style.setProperty("--sg-preview-secondary", secondaryColor);
-          preview.style.setProperty("--sg-preview-secondary-text", secondaryTextColor);
-          preview.style.setProperty("--sg-preview-dim", String(dim / 100));
-          preview.style.setProperty("--sg-preview-blur", blur + "px");
-          preview.style.setProperty("--sg-preview-panel", String(panel / 100));
-
-          syncRangeValue("OverlayBackgroundDimPercent");
-          syncRangeValue("OverlayArtworkBlurPixels");
-          syncRangeValue("OverlayPanelOpacityPercent");
-
-          const imageUrl =
-            mode === "CustomUrl" && customUrl
-              ? customUrl
-              : mode === "NowPlayingArtwork"
-                ? "configurationpage?name=sleepguardlogo.png"
-                : "";
+          const imageUrl = {
+            NowPlayingArtwork: libraryArtworkUrl,
+            CustomUrl: config.OverlayCustomBackgroundUrl
+          }[config.OverlayBackgroundMode] || "";
           preview.classList.toggle("has-image", !!imageUrl);
-          previewBg.style.backgroundImage = imageUrl ? 'url("' + cssUrl(imageUrl) + '")' : "";
-          page.querySelector("#OverlayPreviewTitle").textContent = page.querySelector("#PromptHeader").value || promptDefaults[currentLang()].header;
-          page.querySelector("#OverlayPreviewMessage").textContent = page.querySelector("#PromptMessage").value || promptDefaults[currentLang()].message;
+          field("OverlayPreviewBg").style.backgroundImage =
+            imageUrl ? 'url("' + imageUrl.replace(/\\/g, "\\\\").replace(/"/g, "%22") + '")' : "";
+
+          const defaults = promptDefaults[config.Language];
+          field("OverlayPreviewTitle").textContent = config.PromptHeader || defaults.PromptHeader;
+          field("OverlayPreviewMessage").textContent = config.PromptMessage || defaults.PromptMessage;
         };
 
-        const bindAppearanceControls = () => {
-          colorFieldIds.forEach(id => {
-            const color = page.querySelector("#" + id);
-            const text = page.querySelector("#" + id + "Text");
-            color.addEventListener("input", () => {
-              text.value = normalizeHexColor(color.value, appearanceDefaults[id]);
-              updateAppearancePreview();
-            });
-            text.addEventListener("input", () => {
-              if (isHexColor(text.value)) color.value = text.value;
-              updateAppearancePreview();
-            });
-            text.addEventListener("blur", () => {
-              setColorField(id, text.value);
-              updateAppearancePreview();
-            });
+        const refresh = () => {
+          page.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = text(el.dataset.i18n); });
+          Object.keys(colors).forEach(id => field(id + "Text").setAttribute("aria-label", field(id).labels[0].textContent));
+          Object.keys(ranges).forEach(id => { field(id + "Value").textContent = field(id).value + ranges[id]; });
+
+          page.querySelectorAll("[data-needs]").forEach(row => {
+            const off = !field(row.dataset.needs).checked;
+            row.classList.toggle("is-off", off);
+            row.querySelectorAll("input").forEach(input => { input.disabled = off; });
           });
-
-          rangeFields.forEach(({ id }) => {
-            const field = page.querySelector("#" + id);
-            field.addEventListener("input", updateAppearancePreview);
+          page.querySelectorAll("[data-mode]").forEach(row => {
+            row.hidden = !row.dataset.mode.split(" ").includes(field("OverlayBackgroundMode").value);
           });
+          field("UserPicker").hidden = getRadio("UserMode") === "AllUsers";
 
-          [
-            "#OverlayBackgroundMode",
-            "#OverlayArtworkPreference",
-            "#OverlayCustomBackgroundUrl",
-            "#PromptHeader",
-            "#PromptMessage"
-          ].forEach(selector => {
-            const field = page.querySelector(selector);
-            field.addEventListener("input", updateAppearancePreview);
-            field.addEventListener("change", updateAppearancePreview);
-          });
+          const config = readForm();
+          const changed = JSON.stringify(config) !== savedForm;
+          field("Summary").textContent = describe(config);
+          field("SaveState").textContent = text(changed ? "unsaved" : "saved");
+          form.querySelector("[type=submit]").disabled = !changed;
+          updatePreview(config);
         };
-
-        const toTimeParts = value => {
-          if (!value) return ["00", "00", "00"];
-          const m = String(value).match(/^(?:(\d+)\.)?(\d{1,2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/);
-          return m
-            ? [m[2].padStart(2, "0"), m[3].padStart(2, "0"), (m[4] || "00").padStart(2, "0")]
-            : ["00", "00", "00"];
-        };
-
-        const toTimeInput = value => {
-          const p = toTimeParts(value);
-          return p[0] + ":" + p[1];
-        };
-
-        const toTimeSpan = value => {
-          const p = toTimeParts(value);
-          return p[0] + ":" + p[1] + ":" + p[2] + ".0000000";
-        };
-
-        const getConfiguration = () => ApiClient.getPluginConfiguration(pluginId);
-
-        const showTab = name => {
-          page.querySelectorAll(".sg-tab-btn").forEach(btn => {
-            btn.classList.toggle("active", btn.dataset.tab === name);
-            btn.setAttribute("aria-selected", String(btn.dataset.tab === name));
-          });
-          page.querySelectorAll(".sg-tab-panel").forEach(panel =>
-            panel.classList.toggle("active", panel.id === "tab-" + name));
-          page.querySelector("#sg-save").hidden = name === "about";
-        };
-
-        page.querySelectorAll(".sg-tab-btn").forEach(btn =>
-          btn.addEventListener("click", () => showTab(btn.dataset.tab)));
-
-        const showVersion = () =>
-          ApiClient.getInstalledPlugins().then(plugins => {
-            const plugin = plugins.find(p => p.Id.replace(/-/g, "") === pluginId.replace(/-/g, ""));
-            if (!plugin) return;
-            const link = page.querySelector("#AboutVersion");
-            const version = plugin.Version.replace(/\.0$/, "");
-            link.textContent = "v" + version;
-            link.href = "https://github.com/thisispivi/JellyfinSleepGuard/releases/tag/v" + plugin.Version;
-          }).catch(err => console.error("SleepGuard failed to read its version", err));
-
-        bindAppearanceControls();
-
-        page.querySelector("#InjectorSnippet").value = injectorSnippet;
-
-        page.querySelector("#CopyInjectorSnippet").addEventListener("click", () => {
-          const lang = currentLang();
-          const btn = page.querySelector("#CopyInjectorSnippet");
-          const showCopied = () => {
-            btn.textContent = getText(lang, "copied");
-            setTimeout(() => { btn.textContent = getText(lang, "copySnippet"); }, 1500);
-          };
-          // Browsers only offer navigator.clipboard over HTTPS, and Jellyfin often runs over plain HTTP.
-          const copySelection = () => {
-            page.querySelector("#InjectorSnippet").select();
-            if (document.execCommand("copy")) showCopied();
-          };
-          if (navigator.clipboard) navigator.clipboard.writeText(injectorSnippet).then(showCopied, copySelection);
-          else copySelection();
-        });
-
-        page.querySelector("#SleepGuardLanguage").addEventListener("change", e => {
-          const lang = normalizeLanguage(e.target.value);
-          const defaults = promptDefaults[lang];
-          const header = page.querySelector("#PromptHeader");
-          const message = page.querySelector("#PromptMessage");
-          if (isDefaultPromptValue(header.value, "header")) header.value = defaults.header;
-          if (isDefaultPromptValue(message.value, "message")) message.value = defaults.message;
-          applyLanguage(lang);
-          updateAppearancePreview();
-        });
 
         const populateForm = config => {
-          const lang = normalizeLanguage(config.Language || getBrowserLanguage());
-          const defaults = promptDefaults[lang];
-          const hasActiveTestSettings =
-            Number(config.MaxContinuousSeconds || 0) > 0 ||
-            !!config.DryRun ||
-            !!config.LogRuleChecks;
+          const lang = normalizeLanguage(config.Language || navigator.language);
+          field("SleepGuardLanguage").value = lang;
+          Object.keys(switches).forEach(id => { field(id).checked = !!config[switches[id]]; });
+          Object.keys(numbers).forEach(id => { field(id).value = config[id] ?? numbers[id]; });
+          Object.keys(ranges).forEach(id => { field(id).value = config[id]; });
+          Object.keys(colors).forEach(id => setColor(id, config[id]));
+          setRadio("SleepGuardAction", config.Action || "Pause");
+          setRadio("UserMode", config.UserMode || "AllUsers");
+          field("PromptHeader").value = config.PromptHeader || promptDefaults[lang].PromptHeader;
+          field("PromptMessage").value = config.PromptMessage || promptDefaults[lang].PromptMessage;
+          field("OverlayBackgroundMode").value = config.OverlayBackgroundMode;
+          field("OverlayArtworkPreference").value = config.OverlayArtworkPreference;
+          field("OverlayCustomBackgroundUrl").value = config.OverlayCustomBackgroundUrl || "";
+          field("TimeWindowStart").value = String(config.TimeWindowStart || "").slice(0, 5);
+          field("TimeWindowEnd").value = String(config.TimeWindowEnd || "").slice(0, 5);
+          field("TestModeEnabled").checked = config.MaxContinuousSeconds > 0 || config.DryRun || config.LogRuleChecks;
+          field("MaxContinuousSeconds").value = config.MaxContinuousSeconds || 0;
+          field("DryRun").checked = !!config.DryRun;
+          field("LogRuleChecks").checked = !!config.LogRuleChecks;
 
-          page.querySelector("#SleepGuardLanguage").value = lang;
-          page.querySelector("#SleepGuardEnabled").checked = config.Enabled ?? true;
-          page.querySelector("#SleepGuardAction").value = config.Action || "Pause";
-          page.querySelector("#MaxContinuousMinutes").value = config.MaxContinuousMinutes ?? 120;
-          page.querySelector("#MaxAutoplayEpisodes").value = config.MaxAutoplayEpisodes ?? 3;
-          page.querySelector("#SendPrompt").checked = config.SendPrompt ?? true;
-          page.querySelector("#PromptGraceSeconds").value = config.PromptGraceSeconds ?? 30;
-          page.querySelector("#PromptHeader").value = config.PromptHeader || defaults.header;
-          page.querySelector("#PromptMessage").value = config.PromptMessage || defaults.message;
-          page.querySelector("#OnlyWithinTimeWindow").checked = !!config.OnlyWithinTimeWindow;
-          page.querySelector("#TimeWindowStart").value = toTimeInput(config.TimeWindowStart);
-          page.querySelector("#TimeWindowEnd").value = toTimeInput(config.TimeWindowEnd);
-          page.querySelector("#IncludeMovies").checked = config.IncludeMovies ?? true;
-          page.querySelector("#IncludeMusic").checked = !!config.IncludeMusic;
-          page.querySelector("#IncludeLiveTv").checked = !!config.IncludeLiveTv;
-          page.querySelector("#UserMode").value = config.UserMode || "AllUsers";
-          page.querySelector("#UserIds").value = (config.UserIds || []).join(", ");
-          page.querySelector("#TestModeEnabled").checked = hasActiveTestSettings;
-          page.querySelector("#MaxContinuousSeconds").value = config.MaxContinuousSeconds || 0;
-          page.querySelector("#DryRun").checked = !!config.DryRun;
-          page.querySelector("#LogRuleChecks").checked = !!config.LogRuleChecks;
-          page.querySelector("#OverlayBackgroundMode").value = config.OverlayBackgroundMode || appearanceDefaults.OverlayBackgroundMode;
-          page.querySelector("#OverlayArtworkPreference").value = config.OverlayArtworkPreference || appearanceDefaults.OverlayArtworkPreference;
-          colorFieldIds.forEach(id => setColorField(id, config[id]));
-          page.querySelector("#OverlayBackgroundDimPercent").value = clampNumber(config.OverlayBackgroundDimPercent, appearanceDefaults.OverlayBackgroundDimPercent, 0, 95);
-          page.querySelector("#OverlayArtworkBlurPixels").value = clampNumber(config.OverlayArtworkBlurPixels, appearanceDefaults.OverlayArtworkBlurPixels, 0, 40);
-          page.querySelector("#OverlayPanelOpacityPercent").value = clampNumber(config.OverlayPanelOpacityPercent, appearanceDefaults.OverlayPanelOpacityPercent, 0, 100);
-          page.querySelector("#OverlayCustomBackgroundUrl").value = config.OverlayCustomBackgroundUrl || "";
+          selectedUsers = new Set((config.UserIds || []).map(userKey));
+          page.querySelectorAll("#UserList input").forEach(input => { input.checked = selectedUsers.has(input.value); });
 
-          applyLanguage(lang);
-          updateAppearancePreview();
+          savedForm = JSON.stringify(readForm());
+          refresh();
         };
+
+        const showUsers = () => ApiClient.getUsers().then(users => {
+          field("UserList").replaceChildren(...users.map(user => {
+            const option = document.createElement("label");
+            option.className = "sg-user";
+
+            const avatar = document.createElement("span");
+            avatar.className = "sg-avatar";
+            avatar.setAttribute("aria-hidden", "true");
+            if (user.PrimaryImageTag) {
+              avatar.style.backgroundImage =
+                'url("' + ApiClient.getUserImageUrl(user.Id, { type: "Primary", tag: user.PrimaryImageTag, height: 80 }) + '")';
+            } else {
+              avatar.textContent = [...user.Name][0].toUpperCase();
+            }
+
+            const name = document.createElement("span");
+            name.className = "sg-user-name";
+            name.textContent = user.Name;
+
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.value = userKey(user.Id);
+            input.checked = selectedUsers.has(input.value);
+            input.addEventListener("change", () => selectedUsers[input.checked ? "add" : "delete"](input.value));
+
+            option.append(avatar, name, input);
+            return option;
+          }));
+          field("UserListError").hidden = true;
+        }).catch(err => {
+          console.error("SleepGuard failed to load the users", err);
+          field("UserListError").hidden = false;
+        });
+
+        const showLibraryArtwork = () => ApiClient.getItems(ApiClient.getCurrentUserId(), {
+          IncludeItemTypes: "Series,Movie", ImageTypes: "Backdrop", Recursive: true, SortBy: "Random", Limit: 1
+        }).then(result => {
+          const item = result.Items[0];
+          if (!item) return;
+          libraryArtworkUrl = ApiClient.getImageUrl(item.Id, { type: "Backdrop", tag: item.BackdropImageTags[0], maxWidth: 1280 });
+          refresh();
+        }).catch(err => console.error("SleepGuard failed to load preview artwork", err));
+
+        const showVersion = () => ApiClient.getInstalledPlugins().then(plugins => {
+          const plugin = plugins.find(p => userKey(p.Id) === userKey(pluginId));
+          if (!plugin) return;
+          const link = field("AboutVersion");
+          link.textContent = "v" + plugin.Version.replace(/\.0$/, "");
+          link.href = "https://github.com/thisispivi/JellyfinSleepGuard/releases/tag/v" + plugin.Version;
+        }).catch(err => console.error("SleepGuard failed to read its version", err));
+
+        page.querySelectorAll(".sg-tab-btn").forEach(tab => tab.addEventListener("click", () => {
+          page.querySelectorAll(".sg-tab-btn").forEach(btn => {
+            btn.classList.toggle("active", btn === tab);
+            btn.setAttribute("aria-selected", String(btn === tab));
+          });
+          page.querySelectorAll(".sg-tab-panel").forEach(panel =>
+            panel.classList.toggle("active", panel.id === "tab-" + tab.dataset.tab));
+          field("sg-save").hidden = tab.dataset.tab === "about";
+        }));
+
+        Object.keys(colors).forEach(id => {
+          field(id).addEventListener("input", () => { field(id + "Text").value = field(id).value.toUpperCase(); });
+          field(id + "Text").addEventListener("input", event => {
+            if (isHexColor(event.target.value)) field(id).value = event.target.value;
+          });
+          field(id + "Text").addEventListener("change", event => setColor(id, event.target.value));
+        });
+
+        field("SleepGuardLanguage").addEventListener("change", () => {
+          Object.keys(promptDefaults.en).forEach(id => {
+            const isDefault = Object.values(promptDefaults).some(defaults => defaults[id] === field(id).value.trim());
+            if (isDefault) field(id).value = promptDefaults[currentLang()][id];
+          });
+        });
+
+        form.addEventListener("input", refresh);
+        form.addEventListener("change", refresh);
 
         page.addEventListener("pageshow", () => {
           showVersion();
           Dashboard.showLoadingMsg();
-          getConfiguration()
+          ApiClient.getPluginConfiguration(pluginId)
             .then(config => {
               populateForm(config);
-              Dashboard.hideLoadingMsg();
+              showUsers();
+              showLibraryArtwork();
             })
             .catch(err => {
               console.error("SleepGuard failed to load configuration", err);
-              Dashboard.hideLoadingMsg();
-              Dashboard.alert(getText(currentLang(), "loadError"));
-            });
+              Dashboard.alert(text("loadError"));
+            })
+            .finally(() => Dashboard.hideLoadingMsg());
         });
 
         form.addEventListener("submit", event => {
           event.preventDefault();
           Dashboard.showLoadingMsg();
-          getConfiguration()
-            .then(config => {
-              const testModeEnabled = page.querySelector("#TestModeEnabled").checked;
-
-              config.Language = normalizeLanguage(page.querySelector("#SleepGuardLanguage").value);
-              config.Enabled = page.querySelector("#SleepGuardEnabled").checked;
-              config.Action = page.querySelector("#SleepGuardAction").value;
-              config.MaxContinuousMinutes = Number(page.querySelector("#MaxContinuousMinutes").value);
-              config.MaxAutoplayEpisodes = Number(page.querySelector("#MaxAutoplayEpisodes").value);
-              config.SendPrompt = page.querySelector("#SendPrompt").checked;
-              config.PromptGraceSeconds = Number(page.querySelector("#PromptGraceSeconds").value);
-              config.PromptHeader = page.querySelector("#PromptHeader").value;
-              config.PromptMessage = page.querySelector("#PromptMessage").value;
-              config.OverlayBackgroundMode = page.querySelector("#OverlayBackgroundMode").value;
-              config.OverlayArtworkPreference = page.querySelector("#OverlayArtworkPreference").value;
-              config.OverlayBackgroundColor = getColorField("OverlayBackgroundColor");
-              config.OverlayTextColor = getColorField("OverlayTextColor");
-              config.OverlayPrimaryButtonColor = getColorField("OverlayPrimaryButtonColor");
-              config.OverlayPrimaryButtonTextColor = getColorField("OverlayPrimaryButtonTextColor");
-              config.OverlaySecondaryButtonColor = getColorField("OverlaySecondaryButtonColor");
-              config.OverlaySecondaryButtonTextColor = getColorField("OverlaySecondaryButtonTextColor");
-              config.OverlayBackgroundDimPercent = clampNumber(page.querySelector("#OverlayBackgroundDimPercent").value, appearanceDefaults.OverlayBackgroundDimPercent, 0, 95);
-              config.OverlayArtworkBlurPixels = clampNumber(page.querySelector("#OverlayArtworkBlurPixels").value, appearanceDefaults.OverlayArtworkBlurPixels, 0, 40);
-              config.OverlayPanelOpacityPercent = clampNumber(page.querySelector("#OverlayPanelOpacityPercent").value, appearanceDefaults.OverlayPanelOpacityPercent, 0, 100);
-              config.OverlayCustomBackgroundUrl = normalizeCustomUrl(page.querySelector("#OverlayCustomBackgroundUrl").value);
-              config.OnlyWithinTimeWindow = page.querySelector("#OnlyWithinTimeWindow").checked;
-              config.TimeWindowStart = toTimeSpan(page.querySelector("#TimeWindowStart").value);
-              config.TimeWindowEnd = toTimeSpan(page.querySelector("#TimeWindowEnd").value);
-              config.IncludeMovies = page.querySelector("#IncludeMovies").checked;
-              config.IncludeMusic = page.querySelector("#IncludeMusic").checked;
-              config.IncludeLiveTv = page.querySelector("#IncludeLiveTv").checked;
-              config.UserMode = page.querySelector("#UserMode").value;
-              config.UserIds = page.querySelector("#UserIds").value.split(",").map(x => x.trim()).filter(Boolean);
-
-              config.MaxContinuousSeconds = testModeEnabled ? Number(page.querySelector("#MaxContinuousSeconds").value) : 0;
-              config.DryRun = testModeEnabled && page.querySelector("#DryRun").checked;
-              config.LogRuleChecks = testModeEnabled && page.querySelector("#LogRuleChecks").checked;
-
-              return ApiClient.updatePluginConfiguration(pluginId, config);
+          ApiClient.getPluginConfiguration(pluginId)
+            .then(config => ApiClient.updatePluginConfiguration(pluginId, Object.assign(config, readForm())))
+            .then(result => {
+              Dashboard.processPluginConfigurationUpdateResult(result);
+              // The server corrects values that are out of range.
+              return ApiClient.getPluginConfiguration(pluginId).then(populateForm);
             })
-            .then(() => Dashboard.processPluginConfigurationUpdateResult())
             .catch(err => {
               console.error("SleepGuard failed to save configuration", err);
               Dashboard.hideLoadingMsg();
-              Dashboard.alert(getText(currentLang(), "saveError"));
+              Dashboard.alert(text("saveError"));
             });
         });
       })();

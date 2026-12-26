@@ -1,32 +1,32 @@
+using System.Reflection;
 using Jellyfin.Plugin.SleepGuard.Api;
+using Jellyfin.Plugin.SleepGuard.Configuration;
 
 namespace Jellyfin.Plugin.SleepGuard.Tests;
 
 public sealed class ConfigPageTests
 {
-    [Fact]
-    public void ConfigPage_HidesEmbyInputLabelInColorRows()
+    private static string ReadPage()
     {
         using var stream = typeof(OverlayScriptBuilder).Assembly.GetManifestResourceStream("Jellyfin.Plugin.SleepGuard.Configuration.configPage.html");
         Assert.NotNull(stream);
         using var reader = new StreamReader(stream);
-
-        var page = reader.ReadToEnd();
-
-        // Without this rule the injected label takes the second grid column and the hex field wraps into a 3.2em column.
-        Assert.Contains(".sg-color-row .inputLabel", page, StringComparison.Ordinal);
+        return reader.ReadToEnd();
     }
 
     [Fact]
-    public void ConfigPage_CopiesTheScriptWithoutTheClipboardApi()
+    public void ConfigPage_CoversEverySetting()
     {
-        using var stream = typeof(OverlayScriptBuilder).Assembly.GetManifestResourceStream("Jellyfin.Plugin.SleepGuard.Configuration.configPage.html");
-        Assert.NotNull(stream);
-        using var reader = new StreamReader(stream);
+        var page = ReadPage();
 
-        // navigator.clipboard is undefined on plain HTTP, where many Jellyfin servers run.
-        Assert.Contains("document.execCommand(\"copy\")", reader.ReadToEnd(), StringComparison.Ordinal);
+        Assert.All(
+            typeof(PluginConfiguration).GetProperties(BindingFlags.Public | BindingFlags.Instance | BindingFlags.DeclaredOnly),
+            setting => Assert.Contains(setting.Name, page, StringComparison.Ordinal));
     }
+
+    [Fact]
+    public void ConfigPage_HasNoPlaceholdersForJellyfinToRewrite()
+        => Assert.DoesNotContain("${", ReadPage(), StringComparison.Ordinal);
 
     [Theory]
     [InlineData("Jellyfin.Plugin.SleepGuard.Configuration.logo.png")]

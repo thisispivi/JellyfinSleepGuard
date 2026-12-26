@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------------------
 // SleepGuard overlay - TypeScript source
 // Compiled to dist/sleepguard-overlay.js and embedded in the plugin DLL.
-// Loaded by the JavaScript Injector script entry; the server prepends
+// Loaded by the script tag OverlayInjectionMiddleware adds; the server prepends
 // `window.__SLEEPGUARD_CONFIG__ = {...};` before this IIFE.
 // ---------------------------------------------------------------------------
 

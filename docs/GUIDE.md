@@ -22,15 +22,15 @@ continuous play or after 3 autoplay episodes.
 
 Open `Dashboard -> Plugins -> SleepGuard`.
 
-- Enable SleepGuard.
-- Choose whether SleepGuard should `Pause` or `Stop`.
-- Set the continuous playback limit in minutes.
-- Set the autoplay episode limit.
-- Set the grace period, which is the delay between the prompt and the final
-  pause or stop.
+- **General**: turn SleepGuard on or off, set the limits, and choose whether it
+  pauses or stops. `Time to answer` is the delay between the prompt and the
+  pause or stop. The line at the top says what the current settings do.
+- **Appearance**: text, language, background, and colors of the browser overlay.
+- **Schedule and users**: limit SleepGuard to certain hours, kinds of media, or
+  users.
+- **Test mode**: a short limit, a dry run, and extra logging.
 
-The Advanced section holds user filtering, media type filtering, a night-only
-time window, and custom prompt text.
+Changes apply after you press `Save`.
 
 ## Appearance settings
 
@@ -41,8 +41,8 @@ browser overlay.
   artwork background.
 - In artwork mode, SleepGuard reads Jellyfin Web metadata on a best-effort
   basis: series backdrop first, then item backdrop, then primary image.
-- Adjust the fallback background, overlay text, continue button, dismiss
-  button, artwork dimming, artwork blur, and prompt panel opacity.
+- Adjust the background color, overlay text, buttons, artwork dimming,
+  artwork blur, and panel opacity.
 - Check the look in the live preview before saving.
 
 Artwork backgrounds need the Jellyfin Web client to expose current playback
@@ -51,69 +51,30 @@ falls back to the configured solid background without an error.
 
 ## Overlay setup
 
-SleepGuard serves its browser overlay at this Jellyfin server endpoint:
+The overlay needs no setup. SleepGuard adds one script tag to the Jellyfin Web
+page while the server sends it. The files on disk stay unchanged, so it also
+works with a read-only web folder, under a URL prefix, and after a Jellyfin
+update.
 
-```text
-/SleepGuard/overlay.js
-```
+After you install or update SleepGuard, restart Jellyfin and refresh the
+Jellyfin Web tabs that are already open.
 
-If Jellyfin runs under a URL prefix, for example `/jellyfin/jellyfin`, the real
-URL is under that prefix:
+To turn the overlay off, switch off `Full-screen prompt in Jellyfin Web` in the
+General tab. SleepGuard still pauses or stops playback.
 
-```text
-/jellyfin/jellyfin/SleepGuard/overlay.js
-```
+### Upgrading from 0.3 or earlier
 
-The overlay is installed only through a JavaScript Injector script entry. To
-load it in Jellyfin Web:
-
-1. Install a JavaScript Injector plugin for Jellyfin.
-2. Open `Dashboard -> Plugins -> JavaScript Injector`.
-3. Click `Add Script`.
-4. Name it `SleepGuard`.
-5. Paste this code into the JavaScript code box:
-
-   ```js
-   (() => {
-     const endpoint = "SleepGuard/overlay.js";
-     const getOverlayUrl = () => {
-       if (window.ApiClient && typeof window.ApiClient.getUrl === "function") {
-         return window.ApiClient.getUrl(endpoint);
-       }
-
-       const webIndex = window.location.pathname.toLowerCase().indexOf("/web");
-       const basePath =
-         webIndex >= 0 ? window.location.pathname.slice(0, webIndex) : "";
-       return window.location.origin + basePath + "/" + endpoint;
-     };
-
-     if (document.querySelector('script[data-sleepguard-overlay="true"]'))
-       return;
-
-     const script = document.createElement("script");
-     script.dataset.sleepguardOverlay = "true";
-     script.src = getOverlayUrl();
-     script.defer = true;
-     script.onerror = () =>
-       console.warn("[SleepGuard] Failed to load overlay script:", script.src);
-     document.head.appendChild(script);
-   })();
-   ```
-
-6. Enable the script.
-7. Save.
-8. Refresh Jellyfin Web in your browser.
+Earlier versions loaded the overlay through a JavaScript Injector plugin. Delete
+the SleepGuard script there. If you leave it, the overlay still loads only once.
 
 ## Testing your setup
 
 These steps confirm SleepGuard works without waiting hours.
 
 1. Install SleepGuard and restart Jellyfin.
-2. Install a JavaScript Injector plugin.
-3. Add the SleepGuard loader script from [Overlay setup](#overlay-setup).
-4. Refresh Jellyfin Web.
-5. Start playing a video in Jellyfin Web.
-6. Open browser developer tools and run:
+2. Refresh Jellyfin Web.
+3. Start playing a video in Jellyfin Web.
+4. Open browser developer tools and run:
 
    ```js
    window.SleepGuardOverlay;
@@ -122,16 +83,15 @@ These steps confirm SleepGuard works without waiting hours.
    If the overlay script loaded, this returns an object with `show`, `hide`,
    and `settings`.
 
-7. In `Dashboard -> Plugins -> SleepGuard -> Test Mode`:
-   - Enable test mode.
-   - Set `Continuous seconds` to `15`.
+5. In `Dashboard -> Plugins -> SleepGuard -> Test mode`:
+   - Turn on `Use test mode`.
+   - Set `Continuous playback` to `15` seconds.
    - Enable `Dry run`.
-   - Enable `Log rule checks`.
+   - Enable `Log every check`.
    - Save.
 
-8. Play something for at least 15 seconds.
-9. Check the Jellyfin server log. The continuous-time rule should fire, followed
+6. Play something for at least 15 seconds.
+7. Check the Jellyfin server log. The continuous-time rule should fire, followed
    by a dry-run line saying SleepGuard would send the pause or stop command.
 
-When you finish testing, disable test mode or set `Continuous seconds` back to
-`0`.
+When you finish testing, turn off `Use test mode` and save.
