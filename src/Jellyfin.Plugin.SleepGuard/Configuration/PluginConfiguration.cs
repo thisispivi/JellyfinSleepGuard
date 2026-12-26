@@ -60,6 +60,9 @@ public sealed class PluginConfiguration : BasePluginConfiguration
     /// <summary>Delay in seconds after the prompt before pause or stop is sent. 0 acts immediately.</summary>
     public int PromptGraceSeconds { get; set; } = 30;
 
+    /// <summary>Show the fullscreen prompt in Jellyfin Web. The pause or stop fires either way.</summary>
+    public bool OverlayEnabled { get; set; } = true;
+
     /// <summary>Fullscreen overlay background source.</summary>
     public SleepGuardOverlayBackgroundMode OverlayBackgroundMode { get; set; } = SleepGuardOverlayBackgroundMode.NowPlayingArtwork;
 

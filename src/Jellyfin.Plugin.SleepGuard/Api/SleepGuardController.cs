@@ -29,7 +29,7 @@ public sealed class SleepGuardController : ControllerBase
     /// <c>window.__SLEEPGUARD_CONFIG__</c>.
     /// </summary>
     /// <remarks>
-    /// Anonymous because the JavaScript Injector loads it with a plain script tag.
+    /// Anonymous because Jellyfin Web loads it with a plain script tag.
     /// The response contains only overlay text and appearance settings; no user data is included.
     /// </remarks>
     /// <returns>The overlay script, or 404 when the embedded resource is missing.</returns>
@@ -41,7 +41,8 @@ public sealed class SleepGuardController : ControllerBase
     public IActionResult GetOverlayScript()
     {
         var config = _configAccessor.GetConfiguration();
-        var script = OverlayScriptBuilder.Build(config);
+        // Pages that were open before the overlay was turned off, and old injector snippets, still ask for it.
+        var script = config.OverlayEnabled ? OverlayScriptBuilder.Build(config) : string.Empty;
         if (script is null)
         {
             return NotFound("Embedded overlay resource is missing.");

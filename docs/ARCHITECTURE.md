@@ -54,6 +54,7 @@ The internal structure of the SleepGuard plugin, for contributors and maintainer
 | `PromptAction`               | Sends `SendMessageCommand` to the client; schedules the grace-period timer                             |
 | `PauseAction` / `StopAction` | Sends `SendPlaystateCommand` to the client                                                             |
 | `SleepGuardController`       | ASP.NET Core controller; serves the overlay script                                                     |
+| `OverlayInjectionMiddleware` | Adds the overlay script tag to the Jellyfin Web page while it is served                                 |
 | `OverlayScriptBuilder`       | Reads the embedded `overlay.js` template, prepends `window.__SLEEPGUARD_CONFIG__`                      |
 
 ## Rule evaluation pipeline
@@ -114,8 +115,8 @@ Plugin XML file  ─────▶  Jellyfin deserialization  ─────�
 ```
 Browser
   │
-  │ 1. A JavaScript Injector script entry appends SleepGuard/overlay.js
-  │    to the Jellyfin Web page, preserving any Jellyfin URL prefix
+  │ 1. OverlayInjectionMiddleware adds a script tag for ../SleepGuard/overlay.js
+  │    to the Jellyfin Web page as it is served, under any Jellyfin URL prefix
   │
   ▼
 GET <jellyfin-base>/SleepGuard/overlay.js  [AllowAnonymous]
@@ -141,7 +142,9 @@ Browser executes the IIFE
   └─ Exposes window.SleepGuardOverlay = { show, hide, settings }
 ```
 
-The endpoint is `AllowAnonymous` because the JavaScript Injector loader requests the script from Jellyfin Web without adding a SleepGuard-specific token. The response contains only overlay display settings.
+`OverlayStartupFilter` puts the middleware in front of the Jellyfin pipeline. It only touches `GET` requests for the web page itself, edits the response in memory, and never writes to the web folder. It drops the page's `ETag`, so a browser does not keep a copy from before the overlay setting changed.
+
+The endpoint is `AllowAnonymous` because the browser requests it with a plain script tag, which cannot carry a token. The response contains only overlay display settings.
 
 The response is `no-cache, no-store` so prompt text and language changes show on the next page load without the admin clearing the browser cache. The settings are baked in at serve time, and a cached response would show stale config.
 
@@ -157,7 +160,7 @@ The overlay source lives in `client/sleepguard-overlay.ts`. The `dotnet build` M
 
 Jellyfin Web also runs its translation pass over the page and replaces every `${key}` placeholder with a localized string. The page script therefore must not use JavaScript template literals with `${...}`; use string concatenation instead.
 
-The logo shown on the page and in the plugin catalog is `images/logo.png`. Jellyfin serves the catalog image at `/Plugins/{id}/{version}/Image` using the assembly version, so the DLL must be built with the same version as the manifest entry (`/p:Version=...`); the project file deliberately does not pin `AssemblyVersion`.
+The logo shown on the page and in the plugin catalog is `images/logo-mark.png`. Jellyfin serves the catalog image at `/Plugins/{id}/{version}/Image` using the assembly version, so the DLL must be built with the same version as the manifest entry (`/p:Version=...`); the project file deliberately does not pin `AssemblyVersion`.
 
 ## Test mode contract
 

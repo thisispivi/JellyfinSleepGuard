@@ -1,9 +1,11 @@
 using Jellyfin.Plugin.SleepGuard.Actions;
+using Jellyfin.Plugin.SleepGuard.Api;
 using Jellyfin.Plugin.SleepGuard.Configuration;
 using Jellyfin.Plugin.SleepGuard.Rules;
 using Jellyfin.Plugin.SleepGuard.Sessions;
 using MediaBrowser.Controller;
 using MediaBrowser.Controller.Plugins;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Jellyfin.Plugin.SleepGuard;
@@ -50,6 +52,9 @@ public sealed class PluginServiceRegistrator : IPluginServiceRegistrator
         serviceCollection.AddSingleton<PromptAction>();
         serviceCollection.AddSingleton<PauseAction>();
         serviceCollection.AddSingleton<StopAction>();
+
+        // Browser overlay
+        serviceCollection.AddSingleton<IStartupFilter, OverlayStartupFilter>();
 
         // Main hosted service
         serviceCollection.AddHostedService<SessionMonitorService>();
