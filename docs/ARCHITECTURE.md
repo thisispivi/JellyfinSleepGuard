@@ -160,7 +160,7 @@ The overlay source lives in `client/sleepguard-overlay.ts`. The `dotnet build` M
 
 Jellyfin Web also runs its translation pass over the page and replaces every `${key}` placeholder with a localized string. The page script therefore must not use JavaScript template literals with `${...}`; use string concatenation instead.
 
-The logo shown on the page and in the plugin catalog is `images/logo-mark.png`. Jellyfin serves the catalog image at `/Plugins/{id}/{version}/Image` using the assembly version, so the DLL must be built with the same version as the manifest entry (`/p:Version=...`); the project file deliberately does not pin `AssemblyVersion`.
+The settings page shows `images/logo-mark.png`. The plugin catalog shows `images/logo.png`, because its cards are wide and crop a square image. Jellyfin serves the catalog image at `/Plugins/{id}/{version}/Image` using the assembly version, so the DLL must be built with the same version as the manifest entry (`/p:Version=...`); the project file deliberately does not pin `AssemblyVersion`.
 
 ## Test mode contract
 
