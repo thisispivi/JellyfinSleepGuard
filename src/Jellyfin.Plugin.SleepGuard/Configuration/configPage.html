@@ -116,8 +116,15 @@
       select.sg-field option { background: #202020; color: #fff; }
       input.sg-field[type="time"] { color-scheme: dark; width: auto; }
       .sg-number { align-items: center; display: flex; gap: 0.6em; }
-      .sg-number .sg-field { font-variant-numeric: tabular-nums; text-align: right; width: 6em; }
-      .sg-number span { min-width: 4.5em; opacity: 0.8; }
+      .sg-number > span { min-width: 4.5em; opacity: 0.8; }
+      .sg-stepper { background: var(--sg-control); border: 1px solid var(--sg-control-line); border-radius: 0.4em; display: flex; overflow: hidden; }
+      .sg-stepper:focus-within { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+      .sg-stepper .sg-field { -moz-appearance: textfield; appearance: textfield; background: none; border: 0; border-radius: 0; font-variant-numeric: tabular-nums; outline: 0; padding: 0; text-align: center; width: 4em; }
+      .sg-stepper .sg-field::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+      .sg-stepper button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; font-size: 1.25em; line-height: 1; padding: 0; touch-action: manipulation; width: 2.2em; }
+      .sg-stepper button:disabled { cursor: default; }
+      .sg-stepper button:enabled:hover { background: var(--sg-control); }
+      .sg-stepper button:enabled:active { background: var(--sg-accent); color: #fff; }
       .sg-times { align-items: center; display: flex; flex-wrap: wrap; gap: 0.6em; }
 
       .sg-segments { border: 1px solid var(--sg-control-line); border-radius: 0.4em; display: inline-flex; flex-wrap: wrap; overflow: hidden; }
@@ -279,11 +286,11 @@
               <h3 data-i18n="sectionLimits">Limits</h3>
               <div class="sg-row">
                 <div class="sg-row-text"><label for="MaxContinuousMinutes" data-i18n="maxContinuousMinutes">Continuous playback</label><span class="sg-hint" id="MaxContinuousMinutesHint" data-i18n="zeroDisables">0 turns this limit off.</span></div>
-                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxContinuousMinutes" aria-describedby="MaxContinuousMinutesHint"><span data-i18n="unitMinutes">minutes</span></div>
+                <div class="sg-number"><div class="sg-stepper"><button type="button" tabindex="-1" aria-hidden="true" data-step="-5">&minus;</button><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxContinuousMinutes" aria-describedby="MaxContinuousMinutesHint"><button type="button" tabindex="-1" aria-hidden="true" data-step="5">+</button></div><span data-i18n="unitMinutes">minutes</span></div>
               </div>
               <div class="sg-row">
                 <div class="sg-row-text"><label for="MaxAutoplayEpisodes" data-i18n="maxAutoplayEpisodes">Episodes of the same series in a row</label><span class="sg-hint" id="MaxAutoplayEpisodesHint" data-i18n="zeroDisables">0 turns this limit off.</span></div>
-                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxAutoplayEpisodes" aria-describedby="MaxAutoplayEpisodesHint"><span data-i18n="unitEpisodes">episodes</span></div>
+                <div class="sg-number"><div class="sg-stepper"><button type="button" tabindex="-1" aria-hidden="true" data-step="-1">&minus;</button><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxAutoplayEpisodes" aria-describedby="MaxAutoplayEpisodesHint"><button type="button" tabindex="-1" aria-hidden="true" data-step="1">+</button></div><span data-i18n="unitEpisodes">episodes</span></div>
               </div>
             </section>
             <section class="sg-card">
@@ -298,7 +305,7 @@
               </div>
               <div class="sg-row" data-needs="SendPrompt">
                 <div class="sg-row-text"><label for="PromptGraceSeconds" data-i18n="promptGraceSeconds">Time to answer</label><span class="sg-hint" id="PromptGraceSecondsHint" data-i18n="promptGraceDescription">SleepGuard acts when nobody answers in time.</span></div>
-                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="PromptGraceSeconds" aria-describedby="PromptGraceSecondsHint"><span data-i18n="unitSeconds">seconds</span></div>
+                <div class="sg-number"><div class="sg-stepper"><button type="button" tabindex="-1" aria-hidden="true" data-step="-5">&minus;</button><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="PromptGraceSeconds" aria-describedby="PromptGraceSecondsHint"><button type="button" tabindex="-1" aria-hidden="true" data-step="5">+</button></div><span data-i18n="unitSeconds">seconds</span></div>
               </div>
               <div class="sg-row" data-needs="SendPrompt">
                 <div class="sg-row-text"><label for="OverlayEnabled" data-i18n="overlayEnabled">Full-screen prompt in Jellyfin Web</label><span class="sg-hint" id="OverlayEnabledHint" data-i18n="overlayEnabledDescription">Loads by itself. Refresh open Jellyfin tabs after a change. An old JavaScript Injector script for SleepGuard can be deleted.</span></div>
@@ -445,7 +452,7 @@
               </div>
               <div class="sg-row" data-needs="TestModeEnabled">
                 <div class="sg-row-text"><label for="MaxContinuousSeconds" data-i18n="maxContinuousSeconds">Continuous playback</label><span class="sg-hint" id="MaxContinuousSecondsHint" data-i18n="maxContinuousSecondsDescription">Replaces the limit in minutes. Try 15; 0 keeps the limit in minutes.</span></div>
-                <div class="sg-number"><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxContinuousSeconds" aria-describedby="MaxContinuousSecondsHint"><span data-i18n="unitSeconds">seconds</span></div>
+                <div class="sg-number"><div class="sg-stepper"><button type="button" tabindex="-1" aria-hidden="true" data-step="-5">&minus;</button><input class="sg-field" type="number" min="0" step="1" inputmode="numeric" id="MaxContinuousSeconds" aria-describedby="MaxContinuousSecondsHint"><button type="button" tabindex="-1" aria-hidden="true" data-step="5">+</button></div><span data-i18n="unitSeconds">seconds</span></div>
               </div>
               <div class="sg-row" data-needs="TestModeEnabled">
                 <div class="sg-row-text"><label for="DryRun" data-i18n="dryRun">Dry run</label><span class="sg-hint" id="DryRunHint" data-i18n="dryRunDescription">Writes the action to the server log without pausing or stopping.</span></div>
@@ -863,7 +870,7 @@
           page.querySelectorAll("[data-needs]").forEach(row => {
             const off = !field(row.dataset.needs).checked;
             row.classList.toggle("is-off", off);
-            row.querySelectorAll("input").forEach(input => { input.disabled = off; });
+            row.querySelectorAll("input, button").forEach(control => { control.disabled = off; });
           });
           page.querySelectorAll("[data-mode]").forEach(row => {
             row.hidden = !row.dataset.mode.split(" ").includes(field("OverlayBackgroundMode").value);
@@ -981,6 +988,12 @@
             if (isDefault) field(id).value = promptDefaults[currentLang()][id];
           });
         });
+
+        page.querySelectorAll(".sg-stepper button").forEach(button => button.addEventListener("click", () => {
+          const input = button.parentElement.querySelector("input");
+          input.value = Math.max(0, readNumber(input.id) + Number(button.dataset.step));
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+        }));
 
         form.addEventListener("input", refresh);
         form.addEventListener("change", refresh);
