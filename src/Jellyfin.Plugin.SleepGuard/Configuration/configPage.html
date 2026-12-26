@@ -183,7 +183,9 @@
 
       .sg-save {
         align-items: center;
-        background: color-mix(in srgb, currentColor 12%, #101010);
+        -webkit-backdrop-filter: blur(20px) brightness(0.9);
+        backdrop-filter: blur(20px) brightness(0.9);
+        background: var(--sg-control);
         border-radius: 0.75em;
         bottom: 1em;
         box-shadow: 0 6px 24px rgba(0,0,0,0.35);
